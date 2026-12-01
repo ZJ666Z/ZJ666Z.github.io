@@ -1,69 +1,78 @@
 # Z.J. ZHOU
 
-**PRODUCT DESIGNER**
+**Product Design | Design Engineer**
 
-- Email: zijiezhou00@gmail.com
-- Location: Shanghai, China
-- Phone: +1 (925)5483928 / +086 15900718049
-- Website: https://zijiez.me/
+- zijiezhou00@gmail.com
+- Beijing / Shanghai, China
+- +86 15900718049
+- https://zijiez.me/
 
-## EDUCATION
+## Work Experience
+
+### ByteDance / TikTok - Global Payment, [Agentic Commerce / FinTech / E-Comm / LIVE / Ads]
+
+**Product Designer - Shanghai, China｜Intern 2025/6–2025/8 | Full-time 2026/6–Now**
+
+#### 01 Business Growth & Payment Experience
+
+- **US TikTok AI Agentic Commerce Payment Growth:** As owner, defined 4 P0 strategies to raise payment success rate (PSR); lifted Checkout Show → Complete Payment 10% → 17% (+7pp, **+70%** relative), funnel conversion **10%+**, and payment conversion **70% → 80%**
+- **TikTok Pay (VN, MY, TH) Creator Top-Up Growth:** Countered low wallet transfers of creator earnings by moving account opening earlier and guiding primary-card setup; targeted the top 10% of creators (83%–89% of withdrawals); top-up penetration **+4.1–4.4pp**
+- **TikTok Promote Payment Growth:** As owner, found the core payment-flow breakpoints from 0, defined 18 opportunities, shipped 5 P0–P00 fixes, and lifted overall PSR to **88.54%**
+- **UK TikTok Creator Card Conversion Growth:** Led primary-card setup guidance; **42K+** impressions in 2 weeks, **64.67%** uplift, **+145% MoM UV**, and **+107%** MoM conversions
+- **Cross-Market Payment Products & Reuse:** Owned UX for 4 lines **(Aggregated, Refund, Withdrawal Checkout, Insurance)** for 6+ TikTok businesses, Lark, CapCut, and 25+ products; reuse cut adaptation effort **40%+** and saved **5–9 person-days** per request; PSR **89.60%**
+
+#### 02 AI Projects & Design Efficiency
+
+- **AI-Native Design Workflow & Design-to-Code:** Defined a D2C system decoupling rendering from business logic, plus AI Skills; designers ship code **compatible with legacy architecture**, cutting dev cycles **34%** and design QA to **<1 round**; AI Skills **#7** on AgentBuddy
+- **Design Agent & Expert Dataset:** Built a Design Agent for context aggregation and automation; a Design Trajectory dataset **structures tacit design expertise** for post-training
+- **Figma Canvas-Level Search Agent:** CoT + Routing intent, parallel Plan retrieval, ReAct loops, MCP + bypass checks, CRITIC, and feedback memory; MVP hit rate **83.02% – 90.57%**
+
+#### 03 Cross-Functional Product Delivery
+
+- **Withdrawal Checkout (Product + Design):** Owned it solo as AI merges roles: analysis, launch, review, and fund, information, and contract flows; shipped PRD + design
+
+### Johnson Controls, [Design System]
+
+**UX Design Intern - Milwaukee, WI, USA｜2022/7 - 2023/9**
+
+- **0→1 Design System:** Helped build and launch Element Design System (EDS) from scratch, adopted by 35+ product teams for consistent, efficient, higher-quality UX/UI
+- **Design System Adoption:** Co-defined core principles, ran biweekly hands-on Figma training and team onboarding, and drove sustained EDS adoption
+- **Reusable Design Assets:** Built a Figma UI Kit and docs with **6** Patterns and **27** Components, **cutting component creation time 42%** and **raising Design Token efficiency 65%**
+- **Design Efficiency & Business Impact:** EDS **cut maintenance time 62%** and freed **26%** more time for innovation; it **saved $800K+**, with **$200K+** average annual net savings
+
+## Education
 
 ### Cornell University
 
-August 2024 - May 2026 · Master of Science, Design & Technology
+M.S., Design & Technology｜2024 – 2026
 
-- Cumulative GPA - 4.1
-- 1 paper published at **NeurIPS 2025**
+- GPA 4.0/4.0 (Top 1%)
+- 1 paper at **NeurIPS 2025**
 
-### California College of the Arts
+### California College of the Arts
 
-July 2019 - May 2023 · Bachelor of Fine Arts, Human Computer Interaction · Computational Practices (Minor)
+B.F.A., Human Computer Interaction; Minor, Computational Practices｜2019 - 2023
 
-- Cumulative GPA - 3.953
+- GPA 3.95/4.0 (Top 1%)
 - Graduated with high distinction
 
-## TOOLS
+## AI Research & Labs
 
-- **UX/UI Design Tools:** Figma; Adobe Xd; Sketch; Framer; Lovable / Replit; Mural / Miro / Fig Jam
-- **Adobe Creative Suite:** Adobe After Effects; Adobe Illustrator; Adobe Premiere Pro
-- **Office Tools:** Notion; Lark; Microsoft / Google Office
-- **3D Modeling:** Rhino, Grasshopper; Blender; Unreal Engine 4
-- **Programming Language:** JavaScript, HTML, CSS; Python
+### NeurIPS 2025 · LLMs & Embodied Interaction for Behavior Intervention
 
-## SKILLS
+A smart hardware prototype combining LLMs, embodied interaction, and JITAI, tailoring interventions to emotion and behavior through voice, light, and touch
 
-- **Design / Product:** Design Thinking; Product Strategy; Persona & User Journey; Accessibility (WCAG); Info. Arch & Wireframing; Rapid Prototyping
-- **Research / UXR:** User Research; Qual & Quant Analysis; Competitive Analysis; Heuristic Evaluation; Usability & User Testing; A/B Testing
-- **Execution:** Agile Methodology; Project Management; Multithreaded Execution; Cross-Functional (XFN) Collaboration
-- **Engineering & AI:** Front-End Dev; Machine & Deep Learning; Reinforcement Learning; Computer Vision (CV)
-- **Other:** 3D Parametric Modeling; Graphic Design
+### Deep-Learning Inverse Design
 
-## WORK EXPERIENCE
+Targets to robot structure in 2–5 s: 80 SIMP topology optimizations + FEA train Gaussian processes and a neural implicit field; −18% mass, −24% inertia
 
-### ByteDance / TikTok - Global Payment, [Agentic & E-Comm / LIVE / FinTech]
+### FlyWire × PPO · Neural Quadruped
 
-**Product Designer - Shanghai, China · 2026/6 - Now**
+An 8-servo quadruped and MuJoCo sim coupling FlyWire v783’s 2,874 neurons and 240,067 connections with PPO: a perception–decision–action loop
 
-- **AI-Native Design Workflow:** Owned AI-native workflow strategy, enabling designers to ship production-ready UI code within legacy architecture; cut development cycles **93%**, design QA to **<1 round**, and bugs to single digits.
-- **US TikTok AI Agentic Commerce Payment Growth:** Owned payment UX and strategy; lifted Pure / Hybrid UCP Checkout Show → Complete Payment from **10% / 17% to 17% / 25%** (+7pp / +8pp; **+70% / +47.1%**), funnel conversion **10%+**, and payment conversion **70% → 80%**.
-- **Owned 3 Global Payment Product Lines:** Led Aggregated, Refund, and Withdrawal Checkout UX across 6+ TikTok business lines, Lark, CapCut, and 25+ products; reused shared capabilities to cut market/channel/payment-method-specific effort **40%+**, saving **5–9 person-days**.
-- **TikTok Promote payment Growth:** Identified 18 optimization opportunities and shipped 5 P0–P00 initiatives, raising overall PSR to **88.54%**.
-- **UK TikTok Creator Card Conversion Growth:** Led primary-card setup; drove **42K+** impressions and 963 setups in **2 weeks**, with 64.67% uplift, **+145% MoM UV**, and +107% MoM conversions.
-- **Cross-Market Payment Capability Reuse:** Scaled reusable payment capabilities across products, expanding payment coverage, success rate, and user trust while reducing duplicate design and compliance / UX risks; raised overall PSR to **89.60%**.
+## Skills
 
-### ByteDance / TikTok - Global Payment, [E-Commerce / FinTech]
-
-**Product Design Intern - Shanghai, China · Jun 2025 - Aug 2025**
-
-- **Cross-Market Insurance Benchmark:** Led research across PH, ID, MY, TH, and the US; captured 800+ end-to-end screens across **9+ competitors**, built a standardized benchmark, and delivered **2 regional reports** supporting MY / TH / US launches and iteration.
-- **TikTok Shop Insurance UX Optimization:** Identified **10+ issues** behind GWP / NPS decline; redesigned checkout insurance entry points and benefit visibility and drove **2 P0 initiatives** into the next release, reducing add-on funnel drop-off and improving GWP conversion and NPS.
-
-### Johnson Controls, [Design System / Infrastructure]
-
-**UX Design Intern - Milwaukee, WI (Remote) · Jul 2022 - Sep 2023**
-
-- **0→1 Design System:** Helped build and launch Element Design System (EDS), adopted by **35+ product teams**, improving UX/UI consistency, delivery efficiency, and design quality.
-- **Design System Adoption:** Co-defined system principles, led biweekly Figma training & EDS onboarding, and scaled EDS adoption across the organization.
-- **Reusable Design Assets:** Built EDS UI Kit & documentation with **6 Design Patterns** and **27 Components**, including data visualization; cut component creation time **42%** and improved Design Token efficiency **65%**.
-- **Design Efficiency & Business Impact:** Reduced maintenance time **62%**, freed **26%** more time for product innovation, saved **$800K+**, and delivered **$200K+** average annual net savings.
+- **Design / Product:** Strategy & PRDs, Interaction & UX, Usability & A/B
+- **AI:** Agent Workflows, ML, Deep & Reinforcement Learning
+- **Execution:** Agile Development, Project Management
+- **3D Modeling:** Rhino, Grasshopper, Blender

@@ -5,115 +5,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>周子杰 - 中文简历</title>
 <style>
-  @font-face { font-family: Montserrat; font-style: normal; font-weight: 400 900; font-display: swap; src: url(../../assets/fonts/montserrat-latin.woff2) format('woff2'); }
-  :root { color-scheme: light; font-family: Montserrat, "PingFang SC", "Microsoft YaHei", sans-serif; color: #1a1a1a; }
-  * { box-sizing: border-box; }
-  body { max-width: 960px; min-height: 1242px; margin: 0 auto; padding: 47px; font-size: 12.55px; line-height: 1.5; }
-  header { display: flex; justify-content: space-between; align-items: start; gap: 28px; }
-  h1 { margin: 0 0 6px; font-size: 56.5px; line-height: 69px; }
-  header p { margin: 0; font-size: 20.4px; line-height: 25px; letter-spacing: 5.1px; }
-  main { display: grid; grid-template-columns: minmax(0, 210fr) minmax(0, 312fr); gap: 47px; margin-top: 55px; }
-  .work { order: 2; }
-  .two-col { order: 1; display: grid; align-content: start; gap: 15px; }
-  h2 { margin: 0 0 6px; padding-bottom: 8px; border-bottom: 1px dotted #777; font-size: 22px; line-height: 27px; }
-  h3 { margin: 0; font-size: 12.55px; line-height: 25px; }
-  p { margin: 0; }
-  a { color: inherit; }
-  ul { margin: 9px 0 0; padding-left: 18px; }
-  .work li { font-size: 12px; line-height: 19px; }
-  .work .entry:last-child li { font-size: 11.8px; }
-  li + li { margin-top: 9px; }
-  .contact { text-align: right; font-size: 12.55px; line-height: 25px; }
-  .contact p { font-size: 12.55px; line-height: 25px; letter-spacing: 0; }
-  .entry + .entry { margin-top: 19px; }
-  .entry-head { display: block; }
-  .meta { display: flex; justify-content: space-between; gap: 12px; line-height: 25px; }
-  .date { flex: none; font-weight: 700; }
-  .two-col .entry + .entry { margin-top: 8px; }
-  .two-col .entry-head { display: grid; }
-  .two-col .date { font-weight: 400; }
-  .two-col .meta { display: block; }
-  .two-col ul { margin-top: 0; line-height: 25px; }
-  .two-col li + li { margin-top: 0; }
-  .groups { column-count: 2; column-gap: 0; }
-  .group { break-inside: avoid; }
-  .group strong, .group span { display: block; line-height: 25px; }
-  @media (max-width: 700px) { body { min-height: 0; padding: 32px 24px; font-size: 13px; line-height: 1.65; } header { display: grid; gap: 18px; } h1 { font-size: 42px; line-height: 48px; } header p { font-size: 13px; line-height: 21px; letter-spacing: .07em; } .contact { text-align: left; } main { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 36px; } .work { order: 1; } .two-col { order: 2; } .work li { font-size: 13px; line-height: 21px; } .work .entry:last-child li { font-size: 13px; } .entry + .entry { margin-top: 36px; } .meta { flex-wrap: wrap; } .groups { display: block; } .group + .group { margin-top: 10px; } }
-  @media (max-width: 359px) { body { padding-inline: 18px; } .groups { display: block; } .group + .group { margin-top: 10px; } }
-  @media print { body { max-width: none; padding: 0; } h2 { break-after: avoid; } .entry { break-inside: avoid; } }
+/* A resume paper (site/ResumeSheet.tsx), laid out as the designed PDF: US Letter, 612 × 792 pt, PingFang SC, ink
+   #282737 with two greys. Every length is in points of the paper (--pt), so the paper scales with its width and prints
+   at the PDF's size. Used by the resume page (through resume.css) and inlined into the download HTML
+   (tools/resume-documents.tsx). Below 600px of paper the layout reflows into one column at a fixed size. */
+
+.resume-paper {
+  container: resume / inline-size;
+  background: #fff;
+}
+
+.resume-sheet {
+  --pt: calc(100cqw / 612);
+  --ink: #282737;
+  --ink-2: #585764;
+  --ink-3: #82818d;
+  --link: #2331b8;
+  position: relative;
+  box-sizing: border-box;
+  min-height: calc(792 * var(--pt));
+  padding: calc(33 * var(--pt)) calc(30 * var(--pt)) calc(16 * var(--pt));
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: calc(8 * var(--pt));
+  font-weight: 400;
+  line-height: calc(12 * var(--pt));
+  letter-spacing: 0;
+  text-align: left;
+  text-spacing-trim: space-all; /* full-width brackets keep their full width, as in the PDF */
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+
+.resume-sheet :where(h1, h2, h3, h4, p, ul, li, address) { margin: 0; padding: 0; font: inherit; color: inherit; }
+.resume-sheet strong { font-weight: 600; }
+.resume-sheet a { color: inherit; text-decoration: none; }
+
+/* ---------- Name and contact ---------- */
+.resume-profile { display: flex; justify-content: space-between; align-items: flex-start; gap: calc(24 * var(--pt)); }
+
+.resume-profile__identity h1 {
+  font-size: calc(36 * var(--pt));
+  font-weight: 600;
+  line-height: calc(44 * var(--pt));
+  white-space: nowrap;
+}
+
+.resume-profile__identity p {
+  margin-top: calc(3 * var(--pt));
+  font-size: calc(13 * var(--pt));
+  font-weight: 300;
+  line-height: calc(18 * var(--pt));
+  letter-spacing: .245em;
+  white-space: nowrap;
+}
+
+.resume-contact { display: grid; justify-items: end; margin-top: calc(-2 * var(--pt)); font-style: normal; }
+
+.resume-contact__line {
+  display: flex; align-items: center; gap: calc(6 * var(--pt));
+  line-height: calc(16 * var(--pt));
+  white-space: nowrap;
+}
+
+.resume-contact__line a[href^="https"] { color: var(--link); text-decoration: underline; text-decoration-thickness: calc(.6 * var(--pt)); text-underline-offset: calc(1.5 * var(--pt)); }
+
+.resume-contact svg {
+  flex: none; width: calc(10 * var(--pt)); height: calc(10 * var(--pt));
+  position: relative; top: calc(-1 * var(--pt));
+  fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ---------- Columns and section heads ---------- */
+.resume-body {
+  display: grid;
+  grid-template-columns: calc(372 * var(--pt)) calc(150 * var(--pt));
+  justify-content: space-between;
+  margin-top: calc(31 * var(--pt));
+}
+
+.resume-side { display: grid; align-content: start; }
+.resume-section--research { margin-top: calc(23 * var(--pt)); }
+.resume-section--skills { margin-top: calc(23.5 * var(--pt)); }
+
+.resume-section > h2 {
+  padding-bottom: calc(5.7 * var(--pt));
+  border-bottom: calc(1 * var(--pt)) dotted var(--ink);
+  font-size: calc(12 * var(--pt));
+  font-weight: 500;
+  line-height: calc(16 * var(--pt));
+}
+
+.resume-section > h2 + * { margin-top: calc(6.3 * var(--pt)); }
+.resume-section--education > h2 + * { margin-top: calc(5.3 * var(--pt)); }
+
+/* ---------- Bullets ---------- */
+.resume-points { list-style: none; }
+
+.resume-points li { position: relative; padding-left: calc(20 * var(--pt)); }
+
+.resume-points li::before {
+  content: ""; position: absolute;
+  left: calc(13.25 * var(--pt)); top: calc(4.75 * var(--pt));
+  width: calc(2.5 * var(--pt)); height: calc(2.5 * var(--pt));
+  border-radius: 50%; background: currentColor;
+}
+
+.resume-points li + li { margin-top: calc(8 * var(--pt)); }
+
+/* ---------- Work ---------- */
+.resume-job__company, .resume-job__meta { font-weight: 600; line-height: calc(16 * var(--pt)); }
+
+.resume-job__meta { display: flex; justify-content: space-between; gap: calc(12 * var(--pt)); }
+
+.resume-job__date { white-space: nowrap; }
+
+.resume-job__meta + * { margin-top: calc(8 * var(--pt)); }
+
+.resume-job + .resume-job { margin-top: calc(28 * var(--pt)); }
+
+.resume-group + .resume-group { margin-top: calc(16 * var(--pt)); }
+
+.resume-group h4 { margin-left: calc(8 * var(--pt)); margin-bottom: calc(2 * var(--pt)); font-weight: 500; line-height: calc(16 * var(--pt)); }
+
+.resume-group__n { margin-right: calc(5.4 * var(--pt)); }
+
+/* Chrome sets some mixed Chinese and Latin lines up to 2pt wider than the design tool; with 1.75pt of slack every line
+   of the Chinese paper breaks where the PDF breaks. */
+.resume-job .resume-points { margin-right: calc(-1.75 * var(--pt)); }
+
+.resume-job--flat .resume-points li { padding-left: calc(12 * var(--pt)); }
+.resume-job--flat .resume-points li::before { left: calc(5.25 * var(--pt)); }
+.resume-job--flat .resume-points li + li { margin-top: calc(5 * var(--pt)); }
+
+/* ---------- Education ---------- */
+.resume-school + .resume-school { margin-top: calc(10.5 * var(--pt)); }
+
+.resume-school { position: relative; }
+
+.resume-school h3 { font-weight: 600; line-height: calc(11 * var(--pt)); }
+.resume-school h3 span { display: block; }
+.resume-school h3 span:first-child { padding-right: calc(56 * var(--pt)); }
+
+.resume-school__date { position: absolute; top: 0; right: calc(.7 * var(--pt)); color: var(--ink-3); line-height: calc(11 * var(--pt)); white-space: nowrap; }
+
+.resume-school__degree { margin-top: calc(4.5 * var(--pt)); margin-right: calc(-1 * var(--pt)); color: var(--ink-2); line-height: calc(14 * var(--pt)); }
+
+.resume-school .resume-points { margin-top: calc(1 * var(--pt)); color: var(--ink-3); }
+.resume-school .resume-points li { padding-left: calc(12 * var(--pt)); }
+.resume-school .resume-points li::before { left: calc(4.25 * var(--pt)); }
+.resume-school .resume-points li + li { margin-top: 0; }
+
+/* ---------- AI research ---------- */
+.resume-research + .resume-research { margin-top: calc(8 * var(--pt)); }
+
+.resume-research h3 { font-weight: 600; line-height: calc(16 * var(--pt)); }
+
+.resume-research p { color: var(--ink-3); line-height: calc(14 * var(--pt)); }
+
+/* ---------- Skills ---------- */
+.resume-skills { display: grid; grid-template-columns: calc(75 * var(--pt)) minmax(0, 1fr); }
+
+.resume-skill-group { line-height: calc(16 * var(--pt)); }
+
+.resume-skill-group h3 { font-weight: 600; }
+.resume-skill-group p { color: var(--ink-3); white-space: nowrap; }
+/* English labels are longer: the left column is a little narrower, and its last rows (nothing beside them) run on. */
+.resume-paper--en .resume-skills { grid-template-columns: calc(73 * var(--pt)) minmax(0, 1fr); }
+
+/* ---------- Narrow: one column at a readable fixed size ---------- */
+@container resume (max-width: 599.98px) {
+  .resume-sheet { --pt: 1.6px; min-height: 0; padding: 32px 22px 36px; }
+  .resume-profile { flex-direction: column; gap: 16px; }
+  .resume-profile__identity h1 { margin-top: 0; white-space: normal; }
+  .resume-profile__identity p { white-space: normal; letter-spacing: .12em; }
+  .resume-contact { justify-items: start; }
+  .resume-contact__line { flex-direction: row-reverse; white-space: normal; flex-wrap: wrap; justify-content: flex-end; }
+  .resume-body { grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 32px; }
+  .resume-section--research, .resume-section--skills { margin-top: 36px; }
+  .resume-job__meta { display: grid; gap: 0; }
+  .resume-job__date { white-space: normal; }
+  .resume-skills { grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .resume-job .resume-points { margin-right: 0; }
+}
+
+@media print {
+  .resume-paper { box-shadow: none; border-radius: 0; }
+}
+
+  @page { size: letter; margin: 0; }
+  html { color-scheme: light; background: #f2f2f4; }
+  body { margin: 0; padding: 40px 16px; }
+  .resume-paper { max-width: 816px; margin: 0 auto; box-shadow: 0 16px 48px rgba(26, 26, 26, .08), 0 1px 2px rgba(26, 26, 26, .05); }
+  @media (max-width: 640px) { body { padding: 0; } .resume-paper { box-shadow: none; } }
+  @media print {
+    html, body { background: #fff; }
+    body { padding: 0; }
+    .resume-paper { width: 8.5in; max-width: none; }
+    .resume-sheet { height: 11in; overflow: hidden; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div><h1>周子杰</h1><p>用户体验（UX）｜产品设计师</p></div>
-  <div class="contact"><p><a href="mailto:zijiezhou00@gmail.com">zijiezhou00@gmail.com</a></p><p>上海</p><p><a href="tel:+8615900718049">+086 15900718049</a></p><p><a href="https://zijiez.me/">https://zijiez.me/</a></p></div>
-</header>
-
-<main>
-<section class="work">
-<h2>工作经历</h2>
-<article class="entry">
-  <div class="entry-head"><h3>字节跳动 / TikTok - 国际支付部门【Agentic Comm / 电商 / 直播 / 广告 / 金融科技】</h3></div>
-  <p class="meta"><strong>产品设计师 - 中国，上海</strong><span class="date">2026/6 - 现在</span></p>
-  <ul>
-    <li><strong>AI Native 设计工作流落地：</strong>作为 Owner 定义并推动 AI Native 设计工作流，拓展设计师 Scope 交付渲染层代码并兼容企业历史技术架构，缩短开发周期 <strong>93%</strong>、设计走查降至 <strong>&lt;1</strong> 轮、Bug 降至个位数。</li>
-    <li><strong>US TikTok AI Agentic Commerce 支付增长：</strong>作为 Owner 推动支付侧用户体验与设计策略，Pure / Hybrid UCP 的 Checkout Show → Complete Payment 分别由 10% / 17% 提升至 17% / 25%，绝对提升 7pp / 8pp、相对提升 <strong>70% / 47.1%</strong>；漏斗转化率提升 10%+，支付转化率 <strong>70% → 80%</strong>。</li>
-    <li><strong>Own 3 条跨地区支付产品线：</strong>同时负责聚合、退款、提现收银台端到端用户体验，覆盖字节跳动海外产品全球支付场景，包括 TikTok 6+ 业务线、Lark、CapCut 及 25+ 产品；通过能力复用减少 <strong>40%+</strong> 国家/渠道/支付方式差异类需求投入，节省 <strong>5–9</strong> PD 人日。</li>
-    <li><strong>TikTok Promote 收银台增长：</strong>作为 Owner 从 0 定位支付链路核心断点，定义 18 项体验优化机会并推动 5 项 P0–P00 上线，显著提升整体支付成功率（PSR）至 <strong>88.54%</strong>。</li>
-    <li><strong>UK TikTok Creator Card 转化增长：</strong>主导主卡设置引导设计，两周内获得 <strong>42K+</strong> 曝光、963 人完成主卡设置，实现 Uplift 64.67%、环比 UV <strong>+145%</strong>、转化人数 <strong>+107%</strong>。</li>
-    <li><strong>跨地区支付能力沉淀与复用：</strong>整合沉淀多类支付能力并规模化分发至不同产品，提升收银台支付覆盖、成功率与用户信任，同时降低重复设计投入及合规 / 体验风险，推动整体 PSR 提升至 <strong>89.60%</strong>。</li>
-  </ul>
-</article>
-
-<article class="entry">
-  <div class="entry-head"><h3>字节跳动 / TikTok - 国际支付部门【电商 / 金融科技】</h3></div>
-  <p class="meta"><strong>产品设计实习生 - 中国，上海</strong><span class="date">2025/6 - 2025/8</span></p>
-  <ul>
-    <li><strong>搭建跨地区保险竞品 Benchmark：</strong>主导 PH、ID、MY、TH、US 5 大市场竞品研究，与 BPO 协作沉淀 800+ 全流程页面，覆盖 9+ 核心竞品，建立标准化竞品流程对比体系并输出 2 份区域市场分析报告，直接支持 MY / TH / US 上线决策与后续迭代。</li>
-    <li><strong>主导 TikTok Shop Insurance 全链路 UX Audit：</strong>结合用户数据与场景复现，定位导致保费收入（GWP）及净推荐值（NPS）下降的 3 类核心问题，定义 <strong>10+</strong> 问题清单，推动 <strong>2 项 P0</strong> 下一版本计划上线。</li>
-    <li><strong>推动保险体验优化落地：</strong>针对 Audit 结果设计结账页保险入口与保障利益可视化方案，降低投保环节流失率，并提升 GWP 转化及 NPS。</li>
-  </ul>
-</article>
-
-<article class="entry">
-  <div class="entry-head"><h3>江森自控（Johnson Controls）【设计系统】</h3></div>
-  <p class="meta"><strong>用户体验（UX）设计实习生 - 美国，威斯康星州，密尔沃基（远程）</strong><span class="date">2022/7 - 2023/9</span></p>
-  <ul>
-    <li><strong>从 0→1 共建设计系统：</strong>深度参与 Element Design System（EDS）从零搭建并推动落地，推广应用至 <strong>35+</strong> 产品团队，提升跨产品 UX/UI 一致性、交付效率与设计质量。</li>
-    <li><strong>推动设计系统规模化采用：</strong>与团队合作制定推广 Design System 核心原则，协同组织双周 Figma 实操培训及产品团队 onboarding，推动 EDS 在组织内持续落地与采用。</li>
-    <li><strong>建设可复用设计资产：</strong>参与搭建包含数据可视化在内的 <strong>6</strong> 种 Design Patterns、<strong>27</strong> 个 Components 的 Figma UI Kit 及完整设计文档，通过标准化将组件创建时间缩短 <strong>42%</strong>、Design Token 使用效率提升 <strong>65%</strong>。</li>
-    <li><strong>设计效率与商业价值总产出量化：</strong>EDS 通过系统化组件与工作流，减少 <strong>62%</strong> 维护时间，释放 <strong>26%</strong> 业务创新时间；通过提效节省 <strong>80+</strong> 万美元成本，实现年均净节省 <strong>20+</strong> 万美元。</li>
-  </ul>
-</article>
-
- </section>
-<div class="two-col">
-  <section>
-    <h2>教育背景</h2>
-    <article class="entry"><div class="entry-head"><h3>康奈尔大学（Cornell University）</h3><span class="date">2024 年 8 月 - 2026 年 5 月</span></div><p class="meta">理学硕士，AI 技术 &amp; 设计专业</p><ul><li>累计绩点（Cumulative GPA）：<strong>4.1</strong></li><li>于 NeurIPS 2025 发表 1 篇论文</li></ul></article>
-    <article class="entry"><div class="entry-head"><h3>加州艺术学院（California College of the Arts）</h3><span class="date">2019 年 7 月 - 2023 年 5 月</span></div><p class="meta">美术学士，人机交互专业；辅修：计算机实践</p><ul><li>累计绩点（Cumulative GPA）：<strong>3.953</strong></li><li>以优秀荣誉毕业</li></ul></article>
-  </section>
-  <section>
-    <h2>工具</h2>
-    <div class="groups">
-      <div class="group"><strong>UX/UI 设计工具</strong><span>Figma</span><span>Adobe Xd</span><span>Sketch</span><span>Framer</span><span>Lovable / Replit</span><span>Mural / Miro / Fig Jam</span></div>
-      <div class="group"><strong>Adobe 套件</strong><span>Adobe After Effects</span><span>Adobe Illustrator</span><span>Adobe Premiere Pro</span></div>
-      <div class="group"><strong>办公套件</strong><span>Notion</span><span>飞书文档</span><span>Microsoft / Google Office</span></div>
-      <div class="group"><strong>3D 建模工具</strong><span>Rhino, Grasshopper</span><span>Blender</span><span>Unreal Engine 4</span></div>
-      <div class="group"><strong>程序语言</strong><span>JavaScript, HTML, CSS</span><span>Python</span></div>
-    </div>
-  </section>
-  <section>
-    <h2>技能</h2>
-    <div class="groups">
-      <div class="group"><strong>设计 / 产品</strong><span>设计思维 &amp; 产品策略</span><span>用户画像 &amp; 用户旅程</span><span>可访问性（WCAG）</span><span>信息架构 &amp; 线框设计</span><span>快速原型</span></div>
-      <div class="group"><strong>调研 / 用研</strong><span>用户研究</span><span>定性分析 &amp; 定量分析</span><span>竞品分析 &amp; 启发式评估</span><span>可用性测试</span><span>A/B 测试 &amp; 用户测试</span></div>
-      <div class="group"><strong>落地能力</strong><span>（Agile）敏捷开发流程</span><span>项目管理 &amp; 多线程推进</span><span>跨职能合作</span></div>
-      <div class="group"><strong>编程 &amp; 人工智能</strong><span>前端开发</span><span>机器学习 &amp; 深度学习</span><span>强化学习</span><span>计算机视觉</span></div>
-      <div class="group"><strong>其他</strong><span>参数化建模 &amp; 3D 建模</span><span>平面设计</span></div>
-    </div>
-  </section>
-</div>
-</main>
+<article class="resume-paper resume-paper--zh" data-resume-locale="zh" lang="zh-CN" data-i18n-ignore="" aria-label="周子杰中文简历"><div class="resume-sheet"><header class="resume-profile"><div class="resume-profile__identity"><h1>周子杰</h1><p>产品设计 | Design Engineer</p></div><address class="resume-contact"><span class="resume-contact__line"><a href="mailto:zijiezhou00@gmail.com">zijiezhou00@gmail.com</a><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="1"></rect><path d="m2 5 8 6 8-6"></path></svg></span><span class="resume-contact__line">北京 / 上海<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18s6-5.1 6-10A6 6 0 0 0 4 8c0 4.9 6 10 6 10Z"></path><circle cx="10" cy="8" r="2"></circle></svg></span><span class="resume-contact__line"><a href="tel:+8615900718049">+86 15900718049</a><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="1.5" width="8" height="17" rx="1.5"></rect><path d="M9 15.5h2"></path></svg></span><span class="resume-contact__line"><a href="https://zijiez.me/">https://zijiez.me/</a><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M2 10h16M10 2c2.5 2 3.5 4.7 3.5 8s-1 6-3.5 8C7.5 16 6.5 13.3 6.5 10S7.5 4 10 2Z"></path></svg></span></address></header><div class="resume-body"><section class="resume-section resume-section--work"><h2>工作经历</h2><article class="resume-job"><h3 class="resume-job__company">字节跳动 / TikTok - 国际支付部门 【Agentic Commerce/金融科技/电商/直播/广告】</h3><p class="resume-job__meta"><span>产品设计师 - 中国，上海</span><span class="resume-job__date">2025/6–2025/8 实习 | 2026/6–至今 全职</span></p><section class="resume-group"><h4><span class="resume-group__n">01</span>业务增长与支付体验</h4><ul class="resume-points"><li><strong>US TikTok AI Agentic Commerce 支付增长:</strong> 作为 Owner 独立定义 4 项提升支付成功率 (PSR) 的 P0 产品体验策略, Checkout Show → Complete Payment 转化率由 10% -&gt; 17%, 绝对提升 7pp, 相对提升 <strong>70%</strong>; 漏斗转化率提升 <strong>10%+</strong>, 支付转化率 <strong>70% -&gt; 80%</strong></li><li><strong>TikTok Pay (VN, MY, TH) 电商达人入金增长设计:</strong> 针对达人收益转入钱包比例低, 前置开户入口, 引导设主卡; 重点激励贡献 83%–89% 提现金额的头部 10% 达人; 整体入金渗透率提升 <strong>4.1–4.4pp</strong></li><li><strong>TikTok Promote 收银台增长:</strong> 作为 Owner 从 0 定位支付链路核心断点, 定义 18 项体验优化机会并推动 5 项 P0–P00 上线, 显著提升整体支付成功率 (PSR) 至 <strong>88.54%</strong></li><li><strong>UK TikTok Creator Card 转化增长:</strong> 主导主卡设置引导设计, 两周内获得 <strong>42K+</strong> 曝光, 实现 Uplift <strong>64.67%</strong>, 环比 <strong>UV +145%</strong>, 转化人数 <strong>+107%</strong></li><li><strong>跨地区支付产品与能力复用:</strong> 同时负责 4 条产品线需求定义&amp;端到端体验 <strong>(聚合, 退款, 提现收银台及保险)</strong>, 覆盖 TikTok 6+ 条业务线, Lark, CapCut 及 25+ 款产品; 针对不同国家, 渠道, 支付方式提取共性支付能力跨产品复用, 适配投入减少 <strong>40%+</strong>, 单项需求节省 <strong>5–9 人日</strong>, 整体 PSR 升至 <strong>89.60%</strong></li></ul></section><section class="resume-group"><h4><span class="resume-group__n">02</span>AI 项目与设计提效</h4><ul class="resume-points"><li><strong>AI native 设计工作流落地 &amp; Design-to-Code:</strong> 作为 Owner 围绕 AI Native 范式, 定义基于渲染层与业务逻辑层解耦的 D2C 交付体系及 AI Skills 能力建设; 拓展设计师 Scope 交付代码并<strong>兼容企业历史技术架构</strong>, 缩短开发周期 <strong>34%</strong>, 设计走查降至 <strong>&lt;1 轮</strong>; AI Skills 获 AgentBuddy 双周收藏榜<strong>第 7</strong></li><li><strong>Design Agent 与专业数据集建设:</strong> 独立研发 Design Agent, 探索设计上下文聚合与任务自动化; 通过 Design Trajectory 数据集建设, <strong>沉淀结构化隐性设计经验</strong>, 支持未来后训练及知识库构建</li><li><strong>Figma 画布级搜索 Agent:</strong> 基于 CoT + Routing 构建意图路由, 融合 Plan 并行检索, ReAct 循环推理, MCP 直查及旁路核验, 引入 CRITIC 校验与反馈记忆机制; MVP 回答命中率 <strong>83.02% – 90.57%</strong></li></ul></section><section class="resume-group"><h4><span class="resume-group__n">03</span>跨职能产品交付</h4><ul class="resume-points"><li><strong>提现收银台需求交付 (自闭环产品+设计):</strong> 探索AI时代岗位融合, 在收银产品侧独立承接需求; 从需求分析, 方案制定, 落地与复盘, 到梳理支付业务的资金流, 信息流与合同流, 交付PRD+设计上线</li></ul></section></article><article class="resume-job resume-job--flat"><h3 class="resume-job__company">江森自控（Johnson Controls）【设计系统】</h3><p class="resume-job__meta"><span>用户体验 (UX) 设计实习 – 美国，威斯康星州，密尔沃基</span><span class="resume-job__date">2022/7 - 2023/9</span></p><ul class="resume-points"><li><strong>从 0→1 共建设计系统:</strong> 深度参与 Element Design System (EDS) 从零搭建并推动落地, 推广应用至 35+ 产品团队, 提升跨产品 UX/UI 一致性、交付效率与设计质量</li><li><strong>推动设计系统规模化采用:</strong> 与团队制定推广 Design System 核心原则, 协同组织双周 Figma 实操培训及产品团队 onboarding, 推动 EDS 在组织内持续落地与采用</li><li><strong>建设可复用设计资产:</strong> 参与搭建 <strong>6</strong> 种 Design Patterns、<strong>27</strong> 个 Components 的 Figma UI Kit 及完整设计文档, 通过标准化将组件<strong>创建时间缩短 42%</strong>、Design Token 使用<strong>效率提升 65%</strong></li><li><strong>设计效率与商业价值总产出量化:</strong> EDS 通过系统化组件与工作流, <strong>减少 62% 维护时间</strong>, 释放 <strong>26%</strong> 业务创新时间; 通过提效节省 <strong>80+ 万美元成本</strong>, 实现年均净节省 <strong>20+ 万美元</strong></li></ul></article></section><aside class="resume-side"><section class="resume-section resume-section--education"><h2>教育背景</h2><article class="resume-school"><h3><span>康奈尔大学</span><span>Cornell University</span></h3><span class="resume-school__date">2024 – 2026</span><p class="resume-school__degree">理学硕士, AI 技术 &amp; 设计专业</p><ul class="resume-points"><li>GPA 4.0/4.0 (Top 1%)</li><li><strong>NeurIPS 2025</strong> × 1</li></ul></article><article class="resume-school"><h3><span>加州艺术学院</span><span>California College of the Arts</span></h3><span class="resume-school__date">2019 - 2023</span><p class="resume-school__degree">美术学士, 人机交互专业; 辅修, 计算机实践</p><ul class="resume-points"><li>GPA 3.95/4.0 (Top 1%)</li><li>以优秀荣誉毕业</li></ul></article></section><section class="resume-section resume-section--research"><h2>AI 研究&amp;实验</h2><article class="resume-research"><h3>NeurIPS 2025 · LLM 与具身交互的智能行为干预</h3><p>融合LLM, 具身交互与即时自适应干预机制 (JITAI), 构建智能硬件原型, 基于用户情绪与行为生成个性化干预策略, 通过语音光效及实体交互实现实时行为引导</p></article><article class="resume-research"><h3>深度学习逆向设计 · 机器人结构优化</h3><p>以 80 组 SIMP 拓扑优化结果与有限元仿真构建数据集, 融合高斯过程与神经隐式场, 实现性能目标到结构的 2–5 秒逆向生成; 减重 18%, 转动惯量降低 24%</p></article><article class="resume-research"><h3>FlyWire × PPO · 神经驱动四足机器人</h3><p>独立构建 8 舵机四足原型及 MuJoCo 仿真，耦合 FlyWire v783 的 2,874 个神经元、240,067 条连接与 PPO 运动策略，形成感知–决策–动作闭环</p></article></section><section class="resume-section resume-section--skills"><h2>技能</h2><div class="resume-skills"><div class="resume-skills__column"><div class="resume-skill-group"><h3>设计/产品:</h3><p>产品策略&amp;需求分析</p><p>交互设计&amp;用户体验</p><p>可用性&amp;A/B测试</p></div><div class="resume-skill-group"><h3>落地能力:</h3><p>(Agile) 敏捷开发</p><p>项目管理&amp;多线程</p></div></div><div class="resume-skills__column"><div class="resume-skill-group"><h3>AI 技术：</h3><p>Agent&amp;Workflow</p><p>机器学习&amp;深度学习</p><p>强化学习</p></div><div class="resume-skill-group"><h3>3D建模：</h3><p>Rhino&amp;Grasshopper</p><p>Blender</p></div></div></div></section></aside></div></div></article>
 </body>
 </html>

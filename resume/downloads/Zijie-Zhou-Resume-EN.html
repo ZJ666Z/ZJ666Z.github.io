@@ -5,121 +5,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Z.J. Zhou - Resume</title>
 <style>
-  @font-face { font-family: Montserrat; font-style: normal; font-weight: 400 900; font-display: swap; src: url(../../assets/fonts/montserrat-latin.woff2) format('woff2'); }
-  :root { color-scheme: light; font-family: Montserrat, Arial, sans-serif; color: #1a1a1a; }
-  * { box-sizing: border-box; }
-  body { max-width: 960px; min-height: 1242px; margin: 0 auto; padding: 47px; font-size: 12.55px; line-height: 1.5; }
-  header { display: flex; justify-content: space-between; align-items: start; gap: 28px; }
-  h1 { margin: 0 0 6px; font-size: 56.5px; line-height: 69px; white-space: nowrap; }
-  header p { margin: 0; font-size: 20.4px; line-height: 25px; letter-spacing: 5.1px; }
-  .contact { text-align: right; line-height: 25px; }
-  .contact p { margin: 0; font-size: 12.55px; line-height: 25px; letter-spacing: 0; }
-  a { color: inherit; }
-  main { display: grid; grid-template-columns: minmax(0, 210fr) minmax(0, 312fr); gap: 47px; margin-top: 47px; }
-  .sidebar { order: 1; display: grid; align-content: start; gap: 10px; }
-  .work { order: 2; }
-  h2 { margin: 0 0 6px; padding-bottom: 8px; border-bottom: 1px dotted #777; font-size: 22px; line-height: 27px; }
-  h3 { margin: 0; font-size: 12.55px; line-height: 25px; }
-  p { margin: 0; }
-  ul { margin: 0; padding-left: 18px; }
-  .work li { font-size: 12px; line-height: 19px; }
-  .work li + li { margin-top: 3px; }
-  .entry + .entry { margin-top: 16px; }
-  .meta { display: flex; justify-content: space-between; gap: 12px; line-height: 25px; }
-  .date { flex: none; font-weight: 700; white-space: nowrap; }
-  .education .entry + .entry { margin-top: 3px; }
-  .education .date { display: block; font-weight: 400; }
-  .education .entry { line-height: 24px; }
-  .education ul { line-height: 24px; }
-  .groups { column-count: 2; column-gap: 0; }
-  .group { break-inside: avoid; }
-  .group strong, .group span { display: block; line-height: 23.5px; }
-  @media (max-width: 700px) {
-    body { min-height: 0; padding: 32px 24px; font-size: 13px; line-height: 1.65; }
-    header { display: grid; gap: 18px; }
-    h1 { font-size: clamp(30px, 9vw, 42px); line-height: 48px; }
-    header p { font-size: 13px; line-height: 21px; letter-spacing: .24em; }
-    .contact { text-align: left; }
-    main { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 36px; }
-    .work { order: 1; }
-    .work li { font-size: 13px; line-height: 21px; }
-    .work li + li { margin-top: 3px; }
-    .sidebar { order: 2; }
-    .entry + .entry { margin-top: 36px; }
-    .meta { flex-wrap: wrap; }
-    .groups { display: block; }
-    .group + .group { margin-top: 10px; }
+/* A resume paper (site/ResumeSheet.tsx), laid out as the designed PDF: US Letter, 612 × 792 pt, PingFang SC, ink
+   #282737 with two greys. Every length is in points of the paper (--pt), so the paper scales with its width and prints
+   at the PDF's size. Used by the resume page (through resume.css) and inlined into the download HTML
+   (tools/resume-documents.tsx). Below 600px of paper the layout reflows into one column at a fixed size. */
+
+.resume-paper {
+  container: resume / inline-size;
+  background: #fff;
+}
+
+.resume-sheet {
+  --pt: calc(100cqw / 612);
+  --ink: #282737;
+  --ink-2: #585764;
+  --ink-3: #82818d;
+  --link: #2331b8;
+  position: relative;
+  box-sizing: border-box;
+  min-height: calc(792 * var(--pt));
+  padding: calc(33 * var(--pt)) calc(30 * var(--pt)) calc(16 * var(--pt));
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: calc(8 * var(--pt));
+  font-weight: 400;
+  line-height: calc(12 * var(--pt));
+  letter-spacing: 0;
+  text-align: left;
+  text-spacing-trim: space-all; /* full-width brackets keep their full width, as in the PDF */
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+
+.resume-sheet :where(h1, h2, h3, h4, p, ul, li, address) { margin: 0; padding: 0; font: inherit; color: inherit; }
+.resume-sheet strong { font-weight: 600; }
+.resume-sheet a { color: inherit; text-decoration: none; }
+
+/* ---------- Name and contact ---------- */
+.resume-profile { display: flex; justify-content: space-between; align-items: flex-start; gap: calc(24 * var(--pt)); }
+
+.resume-profile__identity h1 {
+  font-size: calc(36 * var(--pt));
+  font-weight: 600;
+  line-height: calc(44 * var(--pt));
+  white-space: nowrap;
+}
+
+.resume-profile__identity p {
+  margin-top: calc(3 * var(--pt));
+  font-size: calc(13 * var(--pt));
+  font-weight: 300;
+  line-height: calc(18 * var(--pt));
+  letter-spacing: .245em;
+  white-space: nowrap;
+}
+
+.resume-contact { display: grid; justify-items: end; margin-top: calc(-2 * var(--pt)); font-style: normal; }
+
+.resume-contact__line {
+  display: flex; align-items: center; gap: calc(6 * var(--pt));
+  line-height: calc(16 * var(--pt));
+  white-space: nowrap;
+}
+
+.resume-contact__line a[href^="https"] { color: var(--link); text-decoration: underline; text-decoration-thickness: calc(.6 * var(--pt)); text-underline-offset: calc(1.5 * var(--pt)); }
+
+.resume-contact svg {
+  flex: none; width: calc(10 * var(--pt)); height: calc(10 * var(--pt));
+  position: relative; top: calc(-1 * var(--pt));
+  fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ---------- Columns and section heads ---------- */
+.resume-body {
+  display: grid;
+  grid-template-columns: calc(372 * var(--pt)) calc(150 * var(--pt));
+  justify-content: space-between;
+  margin-top: calc(31 * var(--pt));
+}
+
+.resume-side { display: grid; align-content: start; }
+.resume-section--research { margin-top: calc(23 * var(--pt)); }
+.resume-section--skills { margin-top: calc(23.5 * var(--pt)); }
+
+.resume-section > h2 {
+  padding-bottom: calc(5.7 * var(--pt));
+  border-bottom: calc(1 * var(--pt)) dotted var(--ink);
+  font-size: calc(12 * var(--pt));
+  font-weight: 500;
+  line-height: calc(16 * var(--pt));
+}
+
+.resume-section > h2 + * { margin-top: calc(6.3 * var(--pt)); }
+.resume-section--education > h2 + * { margin-top: calc(5.3 * var(--pt)); }
+
+/* ---------- Bullets ---------- */
+.resume-points { list-style: none; }
+
+.resume-points li { position: relative; padding-left: calc(20 * var(--pt)); }
+
+.resume-points li::before {
+  content: ""; position: absolute;
+  left: calc(13.25 * var(--pt)); top: calc(4.75 * var(--pt));
+  width: calc(2.5 * var(--pt)); height: calc(2.5 * var(--pt));
+  border-radius: 50%; background: currentColor;
+}
+
+.resume-points li + li { margin-top: calc(8 * var(--pt)); }
+
+/* ---------- Work ---------- */
+.resume-job__company, .resume-job__meta { font-weight: 600; line-height: calc(16 * var(--pt)); }
+
+.resume-job__meta { display: flex; justify-content: space-between; gap: calc(12 * var(--pt)); }
+
+.resume-job__date { white-space: nowrap; }
+
+.resume-job__meta + * { margin-top: calc(8 * var(--pt)); }
+
+.resume-job + .resume-job { margin-top: calc(28 * var(--pt)); }
+
+.resume-group + .resume-group { margin-top: calc(16 * var(--pt)); }
+
+.resume-group h4 { margin-left: calc(8 * var(--pt)); margin-bottom: calc(2 * var(--pt)); font-weight: 500; line-height: calc(16 * var(--pt)); }
+
+.resume-group__n { margin-right: calc(5.4 * var(--pt)); }
+
+/* Chrome sets some mixed Chinese and Latin lines up to 2pt wider than the design tool; with 1.75pt of slack every line
+   of the Chinese paper breaks where the PDF breaks. */
+.resume-job .resume-points { margin-right: calc(-1.75 * var(--pt)); }
+
+.resume-job--flat .resume-points li { padding-left: calc(12 * var(--pt)); }
+.resume-job--flat .resume-points li::before { left: calc(5.25 * var(--pt)); }
+.resume-job--flat .resume-points li + li { margin-top: calc(5 * var(--pt)); }
+
+/* ---------- Education ---------- */
+.resume-school + .resume-school { margin-top: calc(10.5 * var(--pt)); }
+
+.resume-school { position: relative; }
+
+.resume-school h3 { font-weight: 600; line-height: calc(11 * var(--pt)); }
+.resume-school h3 span { display: block; }
+.resume-school h3 span:first-child { padding-right: calc(56 * var(--pt)); }
+
+.resume-school__date { position: absolute; top: 0; right: calc(.7 * var(--pt)); color: var(--ink-3); line-height: calc(11 * var(--pt)); white-space: nowrap; }
+
+.resume-school__degree { margin-top: calc(4.5 * var(--pt)); margin-right: calc(-1 * var(--pt)); color: var(--ink-2); line-height: calc(14 * var(--pt)); }
+
+.resume-school .resume-points { margin-top: calc(1 * var(--pt)); color: var(--ink-3); }
+.resume-school .resume-points li { padding-left: calc(12 * var(--pt)); }
+.resume-school .resume-points li::before { left: calc(4.25 * var(--pt)); }
+.resume-school .resume-points li + li { margin-top: 0; }
+
+/* ---------- AI research ---------- */
+.resume-research + .resume-research { margin-top: calc(8 * var(--pt)); }
+
+.resume-research h3 { font-weight: 600; line-height: calc(16 * var(--pt)); }
+
+.resume-research p { color: var(--ink-3); line-height: calc(14 * var(--pt)); }
+
+/* ---------- Skills ---------- */
+.resume-skills { display: grid; grid-template-columns: calc(75 * var(--pt)) minmax(0, 1fr); }
+
+.resume-skill-group { line-height: calc(16 * var(--pt)); }
+
+.resume-skill-group h3 { font-weight: 600; }
+.resume-skill-group p { color: var(--ink-3); white-space: nowrap; }
+/* English labels are longer: the left column is a little narrower, and its last rows (nothing beside them) run on. */
+.resume-paper--en .resume-skills { grid-template-columns: calc(73 * var(--pt)) minmax(0, 1fr); }
+
+/* ---------- Narrow: one column at a readable fixed size ---------- */
+@container resume (max-width: 599.98px) {
+  .resume-sheet { --pt: 1.6px; min-height: 0; padding: 32px 22px 36px; }
+  .resume-profile { flex-direction: column; gap: 16px; }
+  .resume-profile__identity h1 { margin-top: 0; white-space: normal; }
+  .resume-profile__identity p { white-space: normal; letter-spacing: .12em; }
+  .resume-contact { justify-items: start; }
+  .resume-contact__line { flex-direction: row-reverse; white-space: normal; flex-wrap: wrap; justify-content: flex-end; }
+  .resume-body { grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 32px; }
+  .resume-section--research, .resume-section--skills { margin-top: 36px; }
+  .resume-job__meta { display: grid; gap: 0; }
+  .resume-job__date { white-space: normal; }
+  .resume-skills { grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .resume-job .resume-points { margin-right: 0; }
+}
+
+@media print {
+  .resume-paper { box-shadow: none; border-radius: 0; }
+}
+
+  @page { size: letter; margin: 0; }
+  html { color-scheme: light; background: #f2f2f4; }
+  body { margin: 0; padding: 40px 16px; }
+  .resume-paper { max-width: 816px; margin: 0 auto; box-shadow: 0 16px 48px rgba(26, 26, 26, .08), 0 1px 2px rgba(26, 26, 26, .05); }
+  @media (max-width: 640px) { body { padding: 0; } .resume-paper { box-shadow: none; } }
+  @media print {
+    html, body { background: #fff; }
+    body { padding: 0; }
+    .resume-paper { width: 8.5in; max-width: none; }
+    .resume-sheet { height: 11in; overflow: hidden; }
   }
-  @media (max-width: 359px) { body { padding-inline: 18px; } .groups { display: block; } .group + .group { margin-top: 10px; } }
-  @media print { body { max-width: none; padding: 0; } h2 { break-after: avoid; } .entry { break-inside: avoid; } }
 </style>
 </head>
 <body>
-<header>
-  <div><h1>Z.J. ZHOU</h1><p>PRODUCT DESIGNER</p></div>
-  <div class="contact"><p><a href="mailto:zijiezhou00@gmail.com">zijiezhou00@gmail.com</a></p><p>Shanghai, China</p><p>+1 (925)5483928 / +086 15900718049</p><p><a href="https://zijiez.me/">https://zijiez.me/</a></p></div>
-</header>
-<main>
-  <aside class="sidebar">
-    <section class="education">
-      <h2>EDUCATION</h2>
-      <article class="entry"><h3>Cornell University</h3><span class="date">August 2024 - May 2026</span><p>Master of Science, Design &amp; Technology</p><ul><li>Cumulative GPA - 4.1</li><li>1 paper published at <strong>NeurIPS 2025</strong></li></ul></article>
-      <article class="entry"><h3>California College of the Arts</h3><span class="date">July 2019 - May 2023</span><p>Bachelor of Fine Arts, Human Computer Interaction</p><p>Computational Practices (Minor)</p><ul><li>Cumulative GPA - 3.953</li><li>Graduated with high distinction</li></ul></article>
-    </section>
-    <section>
-      <h2>TOOLS</h2>
-      <div class="groups">
-        <div class="group"><strong>UX/UI Design Tools:</strong><span>Figma</span><span>Adobe Xd</span><span>Sketch</span><span>Framer</span><span>Lovable / Replit</span><span>Mural / Miro / Fig Jam</span></div>
-        <div class="group"><strong>Adobe Creative Suite:</strong><span>Adobe After Effects</span><span>Adobe Illustrator</span><span>Adobe Premiere Pro</span></div>
-        <div class="group"><strong>Office Tools:</strong><span>Notion</span><span>Lark</span><span>Microsoft / Google Office</span></div>
-        <div class="group"><strong>3D Modeling:</strong><span>Rhino, Grasshopper</span><span>Blender</span><span>Unreal Engine 4</span></div>
-        <div class="group"><strong>Programming Language:</strong><span>JavaScript, HTML, CSS</span><span>Python</span></div>
-      </div>
-    </section>
-    <section>
-      <h2>SKILLS</h2>
-      <div class="groups">
-        <div class="group"><strong>Design / Product:</strong><span>Design Thinking</span><span>Product Strategy</span><span>Persona &amp; User Journey</span><span>Accessibility (WCAG)</span><span>Info. Arch &amp; Wireframing</span><span>Rapid Prototyping</span></div>
-        <div class="group"><strong>Research / UXR:</strong><span>User Research</span><span>Qual &amp; Quant Analysis</span><span>Competitive Analysis</span><span>Heuristic Evaluation</span><span>Usability &amp; User Testing</span><span>A/B Testing</span></div>
-        <div class="group"><strong>Execution:</strong><span>Agile Methodology</span><span>Project Management</span><span>Multithreaded Execution</span><span>Cross-Functional (XFN) Collaboration</span></div>
-        <div class="group"><strong>Engineering &amp; AI:</strong><span>Front-End Dev</span><span>Machine &amp; Deep Learning</span><span>Reinforcement Learning</span><span>Computer Vision (CV)</span></div>
-        <div class="group"><strong>Other:</strong><span>3D Parametric Modeling</span><span>Graphic Design</span></div>
-      </div>
-    </section>
-  </aside>
-  <section class="work">
-    <h2>WORK EXPERIENCE</h2>
-    <article class="entry">
-      <h3>ByteDance / TikTok - Global Payment, [Agentic &amp; E-Comm / LIVE / FinTech]</h3>
-      <p class="meta"><strong>Product Designer - Shanghai, China</strong><span class="date">2026/6 - Now</span></p>
-      <ul>
-        <li><strong>AI-Native Design Workflow:</strong> Owned AI-native workflow strategy, enabling designers to ship production-ready UI code within legacy architecture; cut development cycles <strong>93%</strong>, design QA to <strong>&lt;1 round</strong>, and bugs to single digits.</li>
-        <li><strong>US TikTok AI Agentic Commerce Payment Growth:</strong> Owned payment UX and strategy; lifted Pure / Hybrid UCP Checkout Show → Complete Payment from <strong>10% / 17% to 17% / 25%</strong> (+7pp / +8pp; <strong>+70% / +47.1%</strong>), funnel conversion <strong>10%+</strong>, and payment conversion <strong>70% → 80%</strong>.</li>
-        <li><strong>Owned 3 Global Payment Product Lines:</strong> Led Aggregated, Refund, and Withdrawal Checkout UX across 6+ TikTok business lines, Lark, CapCut, and 25+ products; reused shared capabilities to cut market/channel/payment-method-specific effort <strong>40%+</strong>, saving <strong>5–9 person-days</strong>.</li>
-        <li><strong>TikTok Promote payment Growth:</strong> Identified 18 optimization opportunities and shipped 5 P0–P00 initiatives, raising overall PSR to <strong>88.54%</strong>.</li>
-        <li><strong>UK TikTok Creator Card Conversion Growth:</strong> Led primary-card setup; drove <strong>42K+</strong> impressions and 963 setups in <strong>2 weeks</strong>, with 64.67% uplift, <strong>+145% MoM UV</strong>, and +107% MoM conversions.</li>
-        <li><strong>Cross-Market Payment Capability Reuse:</strong> Scaled reusable payment capabilities across products, expanding payment coverage, success rate, and user trust while reducing duplicate design and compliance / UX risks; raised overall PSR to <strong>89.60%</strong>.</li>
-      </ul>
-    </article>
-    <article class="entry">
-      <h3>ByteDance / TikTok - Global Payment, [E-Commerce / FinTech]</h3>
-      <p class="meta"><strong>Product Design Intern - Shanghai, China</strong><span class="date">Jun 2025 - Aug 2025</span></p>
-      <ul>
-        <li><strong>Cross-Market Insurance Benchmark:</strong> Led research across PH, ID, MY, TH, and the US; captured 800+ end-to-end screens across <strong>9+ competitors</strong>, built a standardized benchmark, and delivered <strong>2 regional reports</strong> supporting MY / TH / US launches and iteration.</li>
-        <li><strong>TikTok Shop Insurance UX Optimization:</strong> Identified <strong>10+ issues</strong> behind GWP / NPS decline; redesigned checkout insurance entry points and benefit visibility and drove <strong>2 P0 initiatives</strong> into the next release, reducing add-on funnel drop-off and improving GWP conversion and NPS.</li>
-      </ul>
-    </article>
-    <article class="entry">
-      <h3>Johnson Controls, [Design System / Infrastructure]</h3>
-      <p class="meta"><strong>UX Design Intern - Milwaukee, WI (Remote)</strong><span class="date">Jul 2022 - Sep 2023</span></p>
-      <ul>
-        <li><strong>0→1 Design System:</strong> Helped build and launch Element Design System (EDS), adopted by <strong>35+ product teams</strong>, improving UX/UI consistency, delivery efficiency, and design quality.</li>
-        <li><strong>Design System Adoption:</strong> Co-defined system principles, led biweekly Figma training &amp; EDS onboarding, and scaled EDS adoption across the organization.</li>
-        <li><strong>Reusable Design Assets:</strong> Built EDS UI Kit &amp; documentation with <strong>6 Design Patterns</strong> and <strong>27 Components</strong>, including data visualization; cut component creation time <strong>42%</strong> and improved Design Token efficiency <strong>65%</strong>.</li>
-        <li><strong>Design Efficiency &amp; Business Impact:</strong> Reduced maintenance time <strong>62%</strong>, freed <strong>26%</strong> more time for product innovation, saved <strong>$800K+</strong>, and delivered <strong>$200K+</strong> average annual net savings.</li>
-      </ul>
-    </article>
-  </section>
-</main>
+<article class="resume-paper resume-paper--en" data-resume-locale="en" lang="en" data-i18n-ignore="" aria-label="Z.J. Zhou English resume"><div class="resume-sheet"><header class="resume-profile"><div class="resume-profile__identity"><h1>Z.J. ZHOU</h1><p>Product Design | Design Engineer</p></div><address class="resume-contact"><span class="resume-contact__line"><a href="mailto:zijiezhou00@gmail.com">zijiezhou00@gmail.com</a><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="1"></rect><path d="m2 5 8 6 8-6"></path></svg></span><span class="resume-contact__line">Beijing / Shanghai, China<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18s6-5.1 6-10A6 6 0 0 0 4 8c0 4.9 6 10 6 10Z"></path><circle cx="10" cy="8" r="2"></circle></svg></span><span class="resume-contact__line"><a href="tel:+8615900718049">+86 15900718049</a><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="1.5" width="8" height="17" rx="1.5"></rect><path d="M9 15.5h2"></path></svg></span><span class="resume-contact__line"><a href="https://zijiez.me/">https://zijiez.me/</a><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M2 10h16M10 2c2.5 2 3.5 4.7 3.5 8s-1 6-3.5 8C7.5 16 6.5 13.3 6.5 10S7.5 4 10 2Z"></path></svg></span></address></header><div class="resume-body"><section class="resume-section resume-section--work"><h2>Work Experience</h2><article class="resume-job"><h3 class="resume-job__company">ByteDance / TikTok - Global Payment, [Agentic Commerce / FinTech / E-Comm / LIVE / Ads]</h3><p class="resume-job__meta"><span>Product Designer - Shanghai, China</span><span class="resume-job__date">Intern 2025/6–2025/8 | Full-time 2026/6–Now</span></p><section class="resume-group"><h4><span class="resume-group__n">01</span>Business Growth &amp; Payment Experience</h4><ul class="resume-points"><li><strong>US TikTok AI Agentic Commerce Payment Growth:</strong> As owner, defined 4 P0 strategies to raise payment success rate (PSR); lifted Checkout Show → Complete Payment 10% → 17% (+7pp, <strong>+70%</strong> relative), funnel conversion <strong>10%+</strong>, and payment conversion <strong>70% → 80%</strong></li><li><strong>TikTok Pay (VN, MY, TH) Creator Top-Up Growth:</strong> Countered low wallet transfers of creator earnings by moving account opening earlier and guiding primary-card setup; targeted the top 10% of creators (83%–89% of withdrawals); top-up penetration <strong>+4.1–4.4pp</strong></li><li><strong>TikTok Promote Payment Growth:</strong> As owner, found the core payment-flow breakpoints from 0, defined 18 opportunities, shipped 5 P0–P00 fixes, and lifted overall PSR to <strong>88.54%</strong></li><li><strong>UK TikTok Creator Card Conversion Growth:</strong> Led primary-card setup guidance; <strong>42K+</strong> impressions in 2 weeks, <strong>64.67%</strong> uplift, <strong>+145% MoM UV</strong>, and <strong>+107%</strong> MoM conversions</li><li><strong>Cross-Market Payment Products &amp; Reuse:</strong> Owned UX for 4 lines <strong>(Aggregated, Refund, Withdrawal Checkout, Insurance)</strong> for 6+ TikTok businesses, Lark, CapCut, and 25+ products; reuse cut adaptation effort <strong>40%+</strong> and saved <strong>5–9 person-days</strong> per request; PSR <strong>89.60%</strong></li></ul></section><section class="resume-group"><h4><span class="resume-group__n">02</span>AI Projects &amp; Design Efficiency</h4><ul class="resume-points"><li><strong>AI-Native Design Workflow &amp; Design-to-Code:</strong> Defined a D2C system decoupling rendering from business logic, plus AI Skills; designers ship code <strong>compatible with legacy architecture</strong>, cutting dev cycles <strong>34%</strong> and design QA to <strong>&lt;1 round</strong>; AI Skills <strong>#7</strong> on AgentBuddy</li><li><strong>Design Agent &amp; Expert Dataset:</strong> Built a Design Agent for context aggregation and automation; a Design Trajectory dataset <strong>structures tacit design expertise</strong> for post-training</li><li><strong>Figma Canvas-Level Search Agent:</strong> CoT + Routing intent, parallel Plan retrieval, ReAct loops, MCP + bypass checks, CRITIC, and feedback memory; MVP hit rate <strong>83.02% – 90.57%</strong></li></ul></section><section class="resume-group"><h4><span class="resume-group__n">03</span>Cross-Functional Product Delivery</h4><ul class="resume-points"><li><strong>Withdrawal Checkout (Product + Design):</strong> Owned it solo as AI merges roles: analysis, launch, review, and fund, information, and contract flows; shipped PRD + design</li></ul></section></article><article class="resume-job resume-job--flat"><h3 class="resume-job__company">Johnson Controls, [Design System]</h3><p class="resume-job__meta"><span>UX Design Intern - Milwaukee, WI, USA</span><span class="resume-job__date">2022/7 - 2023/9</span></p><ul class="resume-points"><li><strong>0→1 Design System:</strong> Helped build and launch Element Design System (EDS) from scratch, adopted by 35+ product teams for consistent, efficient, higher-quality UX/UI</li><li><strong>Design System Adoption:</strong> Co-defined core principles, ran biweekly hands-on Figma training and team onboarding, and drove sustained EDS adoption</li><li><strong>Reusable Design Assets:</strong> Built a Figma UI Kit and docs with <strong>6</strong> Patterns and <strong>27</strong> Components, <strong>cutting component creation time 42%</strong> and <strong>raising Design Token efficiency 65%</strong></li><li><strong>Design Efficiency &amp; Business Impact:</strong> EDS <strong>cut maintenance time 62%</strong> and freed <strong>26%</strong> more time for innovation; it <strong>saved $800K+</strong>, with <strong>$200K+</strong> average annual net savings</li></ul></article></section><aside class="resume-side"><section class="resume-section resume-section--education"><h2>Education</h2><article class="resume-school"><h3><span>Cornell University</span></h3><span class="resume-school__date">2024 – 2026</span><p class="resume-school__degree">M.S., Design &amp; Technology</p><ul class="resume-points"><li>GPA 4.0/4.0 (Top 1%)</li><li>1 paper at <strong>NeurIPS 2025</strong></li></ul></article><article class="resume-school"><h3><span>California College of the Arts</span></h3><span class="resume-school__date">2019 - 2023</span><p class="resume-school__degree">B.F.A., Human Computer Interaction; Minor, Computational Practices</p><ul class="resume-points"><li>GPA 3.95/4.0 (Top 1%)</li><li>Graduated with high distinction</li></ul></article></section><section class="resume-section resume-section--research"><h2>AI Research &amp; Labs</h2><article class="resume-research"><h3>NeurIPS 2025 · LLMs &amp; Embodied Interaction for Behavior Intervention</h3><p>A smart hardware prototype combining LLMs, embodied interaction, and JITAI, tailoring interventions to emotion and behavior through voice, light, and touch</p></article><article class="resume-research"><h3>Deep-Learning Inverse Design</h3><p>Targets to robot structure in 2–5 s: 80 SIMP topology optimizations + FEA train Gaussian processes and a neural implicit field; −18% mass, −24% inertia</p></article><article class="resume-research"><h3>FlyWire × PPO · Neural Quadruped</h3><p>An 8-servo quadruped and MuJoCo sim coupling FlyWire v783’s 2,874 neurons and 240,067 connections with PPO: a perception–decision–action loop</p></article></section><section class="resume-section resume-section--skills"><h2>Skills</h2><div class="resume-skills"><div class="resume-skills__column"><div class="resume-skill-group"><h3>Design / Product:</h3><p>Strategy &amp; PRDs</p><p>Interaction &amp; UX</p><p>Usability &amp; A/B</p></div><div class="resume-skill-group"><h3>AI:</h3><p>Agent Workflows</p><p>ML, Deep &amp; Reinforcement Learning</p></div></div><div class="resume-skills__column"><div class="resume-skill-group"><h3>Execution:</h3><p>Agile Development</p><p>Project Management</p></div><div class="resume-skill-group"><h3>3D Modeling:</h3><p>Rhino, Grasshopper</p><p>Blender</p></div></div></div></section></aside></div></div></article>
 </body>
 </html>

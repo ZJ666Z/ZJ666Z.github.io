@@ -1164,10 +1164,11 @@
 .ck-live__canvas {
   position: relative; display: grid;
   grid-template-columns: minmax(0, 1.25fr) auto minmax(0, .75fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(24px, 1fr) auto;
   grid-template-areas: "intro stage tools" ". stage ." "caption stage .";
   column-gap: 24px;
-  height: max(640px, calc(100svh - 16px)); max-height: 1120px;
+  /* The first screen; taller only if the text column needs it (it never runs out of the canvas). */
+  min-height: clamp(640px, calc(100svh - 16px), 1120px);
   padding: 100px max(36px, calc((100vw - var(--page, 1200px)) / 2 + var(--pad, 24px) - 8px)) 36px; border-radius: var(--z-radius-panel, 32px);
   background-color: var(--z-color-canvas-deep, #efeef2);
   background-image: radial-gradient(circle, rgb(26 26 26 / 10%) .8px, transparent 1.2px);
@@ -1184,6 +1185,9 @@
 /* The lead sets the scene in grey, a size down; the claim carries the line. */
 .ck-live__lead { margin-bottom: 6px; color: var(--z-color-caption, #66666e); font-size: 28px; line-height: 36px; }
 .ck-live__lede { margin: 16px 0 0; color: var(--z-color-ink-secondary, #383838); font: 400 16px / 26px var(--z-font-body); text-wrap: pretty; }
+/* English runs longer than Chinese: its title is a size down, so the title, the lede and the steps share one screen. */
+html[data-locale="en"] .ck-live__title { font-size: 32px; line-height: 40px; }
+html[data-locale="en"] .ck-live__lead { font-size: 24px; line-height: 32px; }
 
 /* Top right: the tools (the studio's floating groups) */
 .ck-live__tools { grid-area: tools; justify-self: end; align-self: start; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -1202,7 +1206,7 @@
 .ck-live__tool[aria-pressed="true"] .ck-live__when-off, .ck-live__tool[aria-pressed="false"] .ck-live__when-on { display: none; }
 
 /* Middle: the phone (the prototype sizes itself to the frame) */
-.ck-live__stage { grid-area: stage; position: relative; width: min(420px, 32vw); height: 100%; min-height: 0; }
+.ck-live__stage { grid-area: stage; align-self: center; position: relative; width: min(420px, 32vw); height: 100%; min-height: 0; max-height: calc(clamp(640px, 100svh - 16px, 1120px) - 136px); }
 .ck-live__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
 .ck-live__loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--z-color-caption, #66666e); font: 500 13px / 20px var(--z-font-interface); transition: opacity 320ms linear; }
 .ck-live__canvas[data-ck-live-ready] .ck-live__loading { opacity: 0; pointer-events: none; }
@@ -1245,18 +1249,20 @@
 @media (max-width: 1199.98px) {
   .ck-case .ck-live__title, .ck-live__title { font-size: 32px; line-height: 40px; }
   .ck-live__lead { font-size: 24px; line-height: 32px; }
+  html[data-locale="en"] .ck-live__title { font-size: 28px; line-height: 36px; }
+  html[data-locale="en"] .ck-live__lead { font-size: 20px; line-height: 28px; }
   .ck-live__stage { width: min(380px, 34vw); }
   .ck-live__tool { padding: 0 9px; }
   .ck-live__trail button[aria-current] .ck-live__label { font-size: 18px; line-height: 26px; }
 }
 @media (max-width: 1023.98px) {
   .ck-live__canvas {
-    height: auto; max-height: none; row-gap: 20px; padding: 88px 20px 24px;
+    min-height: 0; row-gap: 20px; padding: 88px 20px 24px;
     grid-template-columns: minmax(0, 1fr); grid-template-rows: none;
     grid-template-areas: "intro" "tools" "stage" "caption";
   }
   .ck-live__tools { justify-self: start; justify-content: flex-start; }
-  .ck-live__stage { justify-self: center; width: min(420px, 100%); height: min(78svh, 700px); }
+  .ck-live__stage { justify-self: center; width: min(420px, 100%); height: min(78svh, 700px); max-height: none; }
   .ck-live__caption { max-width: none; }
 }
 @media (max-width: 599.98px) {
