@@ -1,5 +1,6 @@
-/* Access gate for the portfolio's design system (/design-system/). Robot Lab (/lab/) was gated here until
-   2026-10-31 and is now open.
+/* Access gate for the portfolio's design system (/design-system/) and the Agentic Commerce case study
+   (/all-projects/agentic-commerce/, TikTok work with internal data). Robot Lab (/lab/) was gated here until 2026-10-31
+   and is now open.
 
    This is an access threshold for a static site, not security: the SHA-256 below, the gate and the apps behind it are
    all public files. It mirrors assets/js/tiktok-gate.js (same hash, same popover classes, same sessionStorage idea) so the
@@ -47,6 +48,21 @@
           zh: '这个网站背后的变量、React 组件与动效，整理成一件能上手的工具。请输入访问密码继续。',
         },
         unlock: { en: 'Open design system', zh: '打开设计系统' },
+      }),
+    }),
+    Object.freeze({
+      id: 'agentic-commerce',
+      path: '/all-projects/agentic-commerce/',
+      sessionKey: 'agentic-commerce-unlocked',
+      entry: 'locked',
+      copy: Object.freeze({
+        pill: { en: 'TikTok project', zh: 'TikTok 项目' },
+        title: { en: 'TikTok AI Agentic Commerce', zh: 'TikTok AI Agentic Commerce 案例' },
+        body: {
+          en: 'A TikTok case study with internal product data. Enter the access password to continue.',
+          zh: 'TikTok 项目案例，包含内部产品数据。请输入访问密码继续。',
+        },
+        unlock: { en: 'Open the case study', zh: '打开案例' },
       }),
     }),
   ]);
