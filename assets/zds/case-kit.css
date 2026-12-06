@@ -1472,6 +1472,26 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
 .ck-map__head-accent { color: var(--z-color-blue-action, #4b6bf3); }
 .ck-map__label.is-accent { color: var(--z-color-blue-ink, #3f5ad9); }
 
+/* FlowDeck: several flows, one at a time. Until the script makes it live (data-live), every flow shows, one under
+   another, and the switch, which needs the script, stays hidden. Live, the flows sit side by side on a track that
+   slides to the chosen one (--flow, its index). */
+.ck-flows { display: grid; gap: 14px; }
+.ck-flows__switch { display: none; justify-self: start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ck-flows__switch::-webkit-scrollbar { display: none; }
+.ck-flows__switch > .z-segmented { min-width: max-content; }
+.ck-flows__track { display: grid; gap: 24px; }
+.ck-flows[data-live] .ck-flows__switch { display: block; }
+.ck-flows[data-live] .ck-flows__viewport { overflow: hidden; border-radius: var(--z-radius-panel, 32px); }
+.ck-flows[data-live] .ck-flows__track {
+  display: flex; gap: 0; align-items: flex-start;
+  transform: translateX(calc(var(--flow, 0) * -100%)); transition: transform 560ms var(--z-ease-out, cubic-bezier(.22, 1, .36, 1));
+}
+.ck-flows[data-live] .ck-flows__slide { flex: 0 0 100%; min-width: 0; transition: opacity 560ms var(--z-ease-out, cubic-bezier(.22, 1, .36, 1)); }
+.ck-flows[data-live] .ck-flows__slide:not([data-active]) { opacity: .35; }
+@media (prefers-reduced-motion: reduce) {
+  .ck-flows[data-live] .ck-flows__track, .ck-flows[data-live] .ck-flows__slide { transition: none; }
+}
+
 @media (max-width: 1023.98px) {
   .ck-numbered { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 28px; }
 }
@@ -1736,6 +1756,11 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
 .ck-proto { display: grid; grid-template-columns: minmax(0, 456px) minmax(0, 1fr); gap: 48px; align-items: center; }
 .ck-proto__stage { display: grid; place-items: center; padding: 32px 16px; border-radius: var(--r-block); background: var(--white); scroll-margin-top: 88px; }
 .ck-proto__frame { display: block; width: 382px; max-width: 100%; aspect-ratio: 382 / 752; border: 0; background: transparent; }
+/* A desktop browser window (Element's login, `?bare&stage`: the 1000 × 800 window with 20px of room round it): the
+   window takes the wide column, the places to jump to sit beside it. */
+.ck-proto[data-device='browser'] { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 40px; }
+.ck-proto[data-device='browser'] .ck-proto__stage { padding: 12px; }
+.ck-proto[data-device='browser'] .ck-proto__frame { width: 100%; aspect-ratio: 1040 / 840; }
 .ck-proto__side { display: grid; gap: 24px; align-content: center; min-width: 0; }
 .ck-case .ck-proto__lead { margin: 0; font-size: 18px; line-height: 28px; color: var(--ink-2); }
 .ck-proto__stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -1801,6 +1826,8 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
 .ck-proto-dock__close:active { scale: var(--z-press-scale); }
 @media (hover: hover) and (pointer: fine) { .ck-proto-dock__close:hover { background: #ececec; } }
 .ck-proto-dock__frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+/* The floating window: as wide as fits up to 960px, as tall as the window it holds (plus its head). */
+.ck-proto-dock[data-device='browser'] { --dock-w: min(960px, calc(100vw - 48px)); width: var(--dock-w); height: min(calc(var(--dock-w) * 840 / 1040 + 56px), calc(100dvh - 48px)); }
 .ck-proto-launch {
   position: fixed; z-index: 89; right: 24px; bottom: calc(24px + var(--lift, 0px)); border: 0; font-family: inherit;
   box-shadow: 0 8px 24px #4b6bf32b; opacity: 0; transform: translateY(16px);
@@ -1813,7 +1840,7 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
 .ck-proto-launch[data-instant] { transition: none; }
 .ck-proto-locked, .ck-proto-locked body { overflow: hidden; }
 @media (max-width: 1080px) {
-  .ck-proto { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .ck-proto, .ck-proto[data-device='browser'] { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .ck-proto__side { max-width: 640px; }
 }
 @media (max-width: 809.98px) {
@@ -1822,7 +1849,7 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
   .ck-proto__stop { gap: 12px; padding: 14px 16px; }
   .ck-proto__tag { min-width: 0; padding: 4px 10px; font-size: 12px; line-height: 16px; }
   .ck-proto__text strong { font-size: 16px; line-height: 24px; }
-  .ck-proto-dock { inset: 0; width: auto; height: auto; padding: max(8px, env(safe-area-inset-top)) 8px max(4px, env(safe-area-inset-bottom)); border-radius: 0; }
+  .ck-proto-dock, .ck-proto-dock[data-device='browser'] { inset: 0; width: auto; height: auto; padding: max(8px, env(safe-area-inset-top)) 8px max(4px, env(safe-area-inset-bottom)); border-radius: 0; }
   /* On a phone the corner button is the icon alone (its name kept for assistive tech), so it covers less of the text. */
   .ck-proto-launch { right: 16px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--lift, 0px)); width: 52px; height: 52px; min-height: 0; padding: 0; border-radius: 50%; justify-content: center; }
   .ck-proto-launch > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2684,6 +2711,13 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
   .ck-demo__tag { display: none; }
   .ck-demo__frame, .ck-demo__loading { inset: 8px 6px 62px; height: calc(100% - 70px); }
   .ck-demo__bar { left: 6px; right: 6px; bottom: 6px; height: 56px; justify-content: center; padding: 0 12px; }
+  /* Many views (more than fit beside the replay button): the switch's row scrolls sideways (demo-controls.tsx keeps the
+     chosen one in it). */
+  .ck-demo__controls-root, .ck-demo__controls { min-width: 0; }
+  .ck-demo__controls-root { flex: 0 1 auto; }
+  .ck-demo__views { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 999px; }
+  .ck-demo__views::-webkit-scrollbar { display: none; }
+  .ck-demo__views > .z-segmented { min-width: max-content; }
   .ck-demo__caption { display: none; }
   .ck-demo__beat { min-height: 62vh; padding: 10vh 0; }
   .ck-case .ck-demo__body { font-size: 17px; line-height: 28px; }
