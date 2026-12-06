@@ -6,7 +6,8 @@
 
 /* All Projects: group labels sit right above their grids. */
 .ap-group { margin: 0 0 24px; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--ink); }
-#side-projects.ap-side { padding-block: 0 96px; }
+/* Side Projects follows Featured Work in the same section: a section's break above it, scrolled to under the pinned nav. */
+#side-projects.ap-side { margin-top: 48px; scroll-margin-top: 100px; }
 /* All Projects' body is white but ends on the grey Design System section: the footer sits on that grey too. */
 .page-all-projects .footer { background: var(--bg); }
 
@@ -18,6 +19,6 @@ html[data-locale="zh"] .card__media .lab-cover--zh { display: block; }
 /* Lock badge: a small pill on the card image, the gate's lock in site tokens. */
 
 @media (max-width: 809.98px) {
-  #side-projects.ap-side { padding-block: 0 56px; }
+  #side-projects.ap-side { margin-top: 32px; }
   .ap-group { margin-bottom: 16px; font-size: 20px; line-height: 28px; }
 }

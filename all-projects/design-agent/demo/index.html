@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Design Agent · in the browser</title>
+  <link rel="stylesheet" href="demo.css" />
+</head>
+<body>
+  <div class="da" id="app">
+    <header class="da-rail">
+      <ol class="da-steps" aria-label="Steps"></ol>
+      <div class="da-guide">
+        <div class="da-guide__text">
+          <p class="da-guide__title"></p>
+          <p class="da-guide__body" aria-live="polite"></p>
+        </div>
+        <div class="da-guide__actions">
+          <button class="da-next" type="button"></button>
+          <button class="da-reset" type="button"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="da-stage">
+      <section class="da-canvas" aria-label="Canvas">
+        <div class="da-canvas__bar">
+          <p class="da-live"></p>
+          <div class="da-screens" role="group"></div>
+          <ul class="da-legend"></ul>
+        </div>
+        <div class="da-board"></div>
+      </section>
+      <section class="da-window" aria-label="Design Agent plugin">
+        <div class="da-window__bar"><i class="da-window__icon" aria-hidden="true"></i><span>Design Agent</span><b aria-hidden="true">×</b></div>
+        <iframe id="plugin" title="Design Agent plugin"></iframe>
+      </section>
+    </main>
+
+    <p class="da-note"></p>
+  </div>
+  <script type="module" src="demo.js"></script>
+</body>
+</html>

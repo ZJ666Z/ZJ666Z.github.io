@@ -437,6 +437,37 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 @media (max-width: 809.98px) {
   .sec--white + .sec--white { padding-top: var(--z-space-8); }
 }
+
+/* ---------- All Projects' filter (site/project-filter.tsx) ---------- */
+/* 16px under the page title, left-aligned with it: the design system's Segmented control, on white so it stays solid
+   over the cards once pinned. Pinned as the docs' section tabs pin (apps/studio/src/kit/lab.css .lab-tabs): sticky
+   12px under the site nav's folded capsule (the room it keeps clear: 80px; 88px on a phone), then, once stuck, glided
+   onto the capsule's centre line (--stuck-x, a translate set by the script) on the nav's own spring, floating on a
+   shadow. Wider than a phone, it keeps its labels whole and scrolls sideways; only a row that overflows scrolls, so
+   the shadow is never clipped on a wide screen. */
+.all-projects .ap-filter {
+  --ap-head: 80px;
+  position: sticky;
+  top: calc(var(--ap-head) + 12px);
+  z-index: 20;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: -48px;
+  border-radius: var(--z-radius-button);
+  background: var(--z-color-surface);
+  translate: var(--stuck-x, 0px) 0;
+  transition: box-shadow var(--z-motion-feedback) var(--z-ease-out), translate 600ms var(--z-ease-spring);
+  scrollbar-width: none;
+}
+.all-projects .ap-filter::-webkit-scrollbar { display: none; }
+.all-projects .ap-filter[data-scroll] { overflow-x: auto; overscroll-behavior-x: contain; }
+.all-projects .ap-filter[data-stuck] { box-shadow: var(--z-shadow-raised), 0 0 0 1px rgb(26 26 26 / 6%); }
+.all-projects .ap-filter > .z-segmented { min-width: max-content; }
+@media (max-width: 809.98px) {
+  .all-projects .ap-filter { --ap-head: 88px; margin-top: -24px; }
+}
+/* A card, a group or a section the chosen category leaves out. */
+[data-ap-out] { display: none !important; }
 /* Buttons (.btn) and their rolling label (.roll). */
 
 /* Framer 导航文字保持静止；双份标签只用于按钮的滚入动效。 */

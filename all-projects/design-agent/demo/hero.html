@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Design Agent · key visual</title>
+  <link rel="stylesheet" href="hero.css" />
+</head>
+<body>
+  <div id="stage">
+    <!-- The name: the card cover only -->
+    <div class="name" id="name">
+      <p class="name__k">Design Agent</p>
+      <p class="name__t"><span id="slogan-1"></span><span id="slogan-2"></span></p>
+    </div>
+
+    <!-- The Japanese copy in a phone: the shipped TikTok Shop add-card screen. Its security note is set as text, so the
+         designer's edit can happen on it: 「マスターカード」, as the copy first wrote it, back to MasterCard. -->
+    <div class="phone" id="phone">
+      <div class="phone__screen" id="screen-box">
+        <div class="scr" id="scr">
+          <img id="screen" src="assets/add-card.svg" alt="" width="375" height="812" />
+          <div class="note-patch"></div>
+          <p class="note" id="note" lang="ja"><span id="note-pre">PCI-DSSに準拠したセキュリティ認定を受け、</span><span class="word" id="word"></span><i class="caret" id="caret"></i><span id="note-post"> SecureCodeおよびVISAによって検証されています。</span></p>
+          <i class="island"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- The designer's edit, marked -->
+    <div class="mk-you" id="mk-you"></div>
+    <p class="edit" id="edit"><b id="edit-who"></b><s>マスターカード</s><i>→</i><span>MasterCard</span></p>
+
+    <!-- The visitor's invitation, on hover: their turn to make the edit (hero.js, "Your turn") -->
+    <p class="hint" id="hint"></p>
+
+    <!-- The plugin: the run that made the copy, then the next run, which follows the lesson -->
+    <div class="panel" id="panel">
+      <header class="pn-head"><span class="pn-logo">DESIGN<br />AGENT</span><span class="pn-tab is-on" id="t-chat"></span><span class="pn-tab" id="t-exp"></span></header>
+      <div class="pn-body">
+        <p class="pn-scope" id="scope"></p>
+        <p class="pn-goal" id="goal"></p>
+        <div class="pn-card"><p class="pn-k" id="plan-k"></p><ol class="pn-plan" id="plan"></ol></div>
+        <div class="pn-reports">
+          <div class="pn-card" id="report-a"><p class="pn-k" id="ra-k"></p><p class="pn-line" id="ra-1"></p><p class="pn-line" id="ra-2"></p></div>
+          <div class="pn-card" id="report-b"><p class="pn-k" id="rb-k"></p><p class="pn-line" id="rb-1"></p><p class="pn-line" id="rb-2"></p><p class="pn-chip" id="chip"></p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- The lesson: learned from the edit, confirmed by the designer -->
+    <div class="lesson" id="lesson">
+      <div class="ls-top"><p class="ls-k" id="ls-k"></p><span class="ls-act" id="ls-act"><em class="a" id="ls-confirm"></em><em class="b" id="ls-ok"></em></span></div>
+      <p class="ls-rule" id="ls-rule"></p>
+      <p class="ls-ev"><span id="ls-src"></span><s>マスターカード</s> → <b>MasterCard</b></p>
+    </div>
+
+    <!-- The lesson → the next run, which cites it -->
+    <svg class="links" id="links" aria-hidden="true"><defs><mask id="draw" maskUnits="userSpaceOnUse" x="0" y="0" width="4000" height="4000"><path id="link-mask" pathLength="1" /></mask></defs><path id="link" mask="url(#draw)" /><circle id="link-dot" r="3.5" /></svg>
+
+    <!-- The compact layout's top edge, faded into the white -->
+    <div class="fade" id="fade" hidden></div>
+
+    <!-- The designer's cursor -->
+    <div id="cursor">
+      <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M5 3l16.5 10.2-7.3 1.5-3.6 6.6z" fill="#1a1a1a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span id="cursor-tag"></span>
+      <i id="ring"></i>
+    </div>
+  </div>
+  <script type="module" src="hero.js"></script>
+</body>
+</html>
