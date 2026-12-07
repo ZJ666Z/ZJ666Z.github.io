@@ -518,8 +518,10 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 
    One rule at every width: the card hugs its content. Room for the illustration at the top, then the greeting, the
    lede, the credentials and the button, with only the card's own padding under the button. The first screen is at
-   least the device's height and grows with the card, keeping 84px above and below it (72/68px on a phone) for the
-   nav and the scroll cue, which sits 32px above the screen's bottom edge.
+   least the device's height, keeping 84px above and below the card (72/68px on a phone) for the nav and the scroll
+   cue, which sits 32px above the screen's bottom edge. On a screen too short for that, the room above the greeting
+   gives way so the first screen is still exactly the screen's height (the max-height rules below); only when even
+   that is not enough does it grow with the card.
    Until v2.2.1 the card had a fixed height from several later patches (528px; 100svh - 160px under 700px tall;
    430-500px on a phone) with its overflow hidden, so the credentials row pushed the button against the bottom edge. */
 
@@ -601,12 +603,19 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
   .hero__graphic { width: 320px; height: 240px; }
 }
 
-/* Short desktop and tablet screens: less room above the text and under the button, the illustration stays its size. */
-@media (min-width: 810px) and (max-height: 700px) {
-  .hero:not(.hero--about) .hero__card {
-    padding: clamp(104px, 20svh, 140px) 48px clamp(32px, 8svh, 56px);
-    gap: 32px;
-  }
+/* Short screens: the first screen is still exactly one screen. Below the height the card needs (752px tall from 1280px
+   wide, 688px on a tablet), the gaps under and around the button tighten a step and the room above the greeting takes
+   what is left: 100svh minus the nav's 84px, the 72px for the scroll cue, the 48px under the button and the content
+   (greeting, lede, credentials, the 32px gap, the button: 352px from 1280px wide, 324px below), so the hero ends at the
+   screen's bottom edge. The floor keeps the greeting clear of the illustration; under it the hero grows instead, as it
+   does for any content taller than the screen. The illustration stays its size. */
+@media (min-width: 810px) and (max-height: 760px) {
+  .hero:not(.hero--about) { padding-bottom: 72px; }
+  .hero:not(.hero--about) .hero__card { gap: 32px; padding-top: clamp(96px, calc(100svh - 528px), 140px); padding-bottom: 48px; }
+}
+
+@media (min-width: 1280px) and (max-height: 760px) {
+  .hero:not(.hero--about) .hero__card { padding-top: clamp(64px, calc(100svh - 556px), 160px); }
 }
 
 /* ---------- 手机 ---------- */
@@ -622,8 +631,18 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
   .page-home .hero__cred { padding: 5px 12px; font-size: 13px; }
 }
 
-@media (max-width: 809.98px) and (max-height: 720px) {
-  .hero:not(.hero--about) .hero__card { gap: 20px; }
+/* Short phones, the same rule. The spacing tightens a step (12px between greeting, lede and credentials, 4px more above
+   the credentials, 20px before the button, 28px under it) so the English greeting's third line fits too. The room
+   above the greeting is then 100svh less the nav's 72px, the 60px for the scroll cue (moved 8px lower), the 28px under
+   the button and the content (386px in Chinese, 430px in English, where the greeting wraps to three lines); floored
+   where the greeting would meet the illustration. */
+@media (max-width: 809.98px) and (max-height: 760px) {
+  .hero:not(.hero--about) { padding-bottom: 60px; }
+  .hero:not(.hero--about) .scroll-cue { bottom: 24px; }
+  .hero:not(.hero--about) .hero__card { gap: 20px; padding-top: clamp(72px, calc(100svh - 546px), 112px); padding-bottom: 28px; }
+  html[data-locale='en'] .hero:not(.hero--about) .hero__card { padding-top: clamp(72px, calc(100svh - 590px), 112px); }
+  .hero:not(.hero--about) .hero__text { gap: 12px; }
+  .hero:not(.hero--about) .hero__creds { margin-top: 4px; }
 }
 /* Experience cards: the logos, the role and the dates. */
 
@@ -772,6 +791,308 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 /* On a phone the panel head stacks, so its lead reads from the left like everything above it. */
 @media (max-width: 809.98px) {
   .panel__head p { text-align: left; flex-basis: auto; }
+}
+/* Tech stack (home, site/tech-stack.tsx): a matrix of five domains, three capabilities each with its proof, all in view;
+   under it the chosen domain's film beside its tools, inside the site's white panel. The film is SVG; its motion is CSS
+   keyframes that run only while the scene has `data-play` (site/tech-stack-client.ts). Without it the scene rests on
+   its last frame, so every keyframe below animates *from* a start state to the element's own resting style. */
+
+/* A grey band between two white sections (Featured Work above, Side Projects below): the panel 160px clear of each,
+   as the Design System's panel sits at the page's end. */
+#tech-stack.sec--techstack { padding-block: 160px; scroll-margin-top: 100px; }
+
+.techstack { display: grid; gap: 48px; }
+
+/* ---------- Matrix: one column per domain; the whole column chooses it ---------- */
+.techstack__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+
+.techstack__col {
+  display: grid; grid-template-rows: auto 1fr; gap: 20px; padding: 20px 18px 22px;
+  border-radius: var(--z-radius-tile); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer;
+  transition: background-color .16s linear, box-shadow .16s linear;
+}
+
+.techstack__col:hover { background: color-mix(in srgb, var(--bg) 55%, transparent); }
+
+/* Chosen: the stage's grey, so the column and its film read as one. */
+.techstack__col[data-selected] { background: var(--bg); box-shadow: none; cursor: default; }
+
+.techstack__head { margin: 0; font: inherit; }
+
+.techstack__pick {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0;
+  border: 0; background: none; color: var(--ink); font: inherit; font-size: 18px; line-height: 24px; font-weight: 600;
+  text-align: left; cursor: pointer;
+}
+
+.techstack__pick:focus-visible { outline: 2px solid var(--blue-btn); outline-offset: 4px; border-radius: 12px; }
+
+.techstack__icon {
+  display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 12px;
+  background: var(--bg); color: var(--ink-2); transition: background-color .16s linear, color .16s linear;
+}
+
+.techstack__col:hover .techstack__icon { background: var(--white); }
+
+.techstack__col[data-selected] .techstack__icon { background: var(--blue-btn); color: #fff; }
+
+/* At the head's far end: play, or (chosen) it is playing below. */
+.techstack__go { display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; border-radius: 50%; color: var(--z-color-caption); }
+
+.techstack__col[data-selected] .techstack__go { color: var(--blue-btn); }
+
+.techstack__col[data-selected] .techstack__go > :first-child,
+.techstack__col:not([data-selected]) .techstack__go > :last-child { display: none; }
+
+.techstack__caps { display: grid; align-content: start; gap: 16px; margin: 0; padding: 0; list-style: none; }
+
+.techstack__cap { display: grid; gap: 4px; }
+
+.techstack__cap b { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink); }
+
+.techstack__proof { font-size: 13px; line-height: 19px; color: var(--z-color-caption); }
+
+.techstack__proof strong { font-weight: 600; color: var(--ink-2); }
+
+.techstack__proof a {
+  display: inline-flex; align-items: center; gap: 2px; color: var(--blue-btn); font-weight: 600;
+  white-space: nowrap; text-decoration: none;
+}
+
+.techstack__proof a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- The chosen domain: heading and links, the film, its tools in a row ---------- */
+.techstack__panel { display: grid; gap: 20px; min-width: 0; }
+
+.techstack__panel[hidden] { display: none; }
+
+.techstack__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+
+.techstack__title { font-size: 22px; line-height: 30px; font-weight: 600; }
+
+.techstack__actions { display: flex; align-items: center; gap: 8px 20px; }
+
+.techstack__link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  color: var(--blue-btn); font-weight: 600; white-space: nowrap; text-decoration: none;
+}
+
+.techstack__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.techstack__replay {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px 0 12px;
+  border: 0; border-radius: var(--r-pill); background: transparent; box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer;
+  transition: background-color .16s linear, color .14s linear;
+}
+
+.techstack__replay:hover { background: var(--bg); color: var(--ink); }
+
+/* Replay needs the script; under reduced motion there is nothing to replay. */
+.techstack:not([data-techstack-live]) .techstack__replay { visibility: hidden; }
+
+.techstack__stage {
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin;
+  padding: 32px 24px 20px; background: var(--bg); border-radius: var(--r-card);
+}
+
+.techstack__scene { display: block; width: 100%; max-width: 760px; height: auto; margin-inline: auto; overflow: visible; font-family: var(--z-font-interface); }
+
+.techstack__hint { display: none; }
+
+.techstack__tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 24px; margin: 0; padding: 0; list-style: none; }
+
+.techstack__tool { display: flex; align-items: flex-start; gap: 12px; }
+
+.techstack__tool-icon {
+  display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 12px;
+  background: var(--bg); color: var(--ink-2);
+}
+
+.techstack__tool-copy { display: grid; gap: 2px; min-width: 0; }
+
+.techstack__tool b { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--ink); }
+
+.techstack__tool small { font-size: 13px; line-height: 19px; color: var(--z-color-caption); }
+
+/* ---------- The film: parts ---------- */
+.techstack__scene .ws-card { fill: var(--white); stroke: var(--line); }
+.techstack__scene .ws-rule { stroke: var(--line); }
+.techstack__scene .ws-label { font: 500 10px var(--z-font-code); fill: var(--z-color-caption); }
+.techstack__scene .ws-label--aside { fill: var(--blue-btn); }
+.techstack__scene .ws-mono { font: 500 9px var(--z-font-code); fill: var(--ink-2); }
+.techstack__scene .ws-caption { fill: var(--z-color-caption); }
+.techstack__scene .ws-danger { fill: var(--z-color-danger); }
+.techstack__scene .ws-frame-name { font-size: 8.5px; fill: var(--blue-btn); }
+.techstack__scene .ws-lesson-label { font-size: 8.5px; fill: var(--z-color-blue-ink); }
+.techstack__scene .ws-ui { font: 500 9.5px var(--z-font-interface); }
+.techstack__scene .ws-ink-text { fill: var(--ink); }
+.techstack__scene .ws-strong { fill: var(--ink); font-weight: 700; }
+.techstack__scene .ws-value { font: 700 12px var(--z-font-interface); fill: var(--ink-2); }
+.techstack__scene .ws-value--blue { font-size: 14px; fill: var(--blue-btn); }
+.techstack__scene .ws-on-blue { font: 600 8px var(--z-font-interface); fill: #fff; }
+.techstack__scene .ws-on-blue--lg { font-size: 10px; }
+.techstack__scene .ws-code { font: 400 9px var(--z-font-code); fill: var(--ink-2); }
+.techstack__scene .ws-code--tight { font-size: 8.4px; }
+.techstack__scene .c-tag { fill: var(--blue-btn); }
+.techstack__scene .c-attr { fill: var(--ink); }
+.techstack__scene .c-str { fill: var(--z-color-success); }
+.techstack__scene .c-punc { fill: var(--z-color-caption); }
+.techstack__scene .ws-step { font: 600 12px var(--z-font-interface); fill: var(--ink); }
+/* The role that usually owns a step, before the step. */
+.techstack__scene .ws-step__role { font: 500 10px var(--z-font-code); fill: var(--blue-btn); }
+
+.techstack__scene .ws-track,
+.techstack__scene .ws-fill { fill: var(--bg); }
+.techstack__scene .ws-bar { fill: #e4e4ea; }
+.techstack__scene .ws-bar-mid { fill: #cfcfd7; }
+.techstack__scene .ws-outline { stroke: var(--line); }
+.techstack__scene .ws-field { fill: var(--white); stroke: var(--line); }
+.techstack__scene .ws-blue,
+.techstack__scene .ws-dot { fill: var(--blue-btn); }
+.techstack__scene .ws-ink { fill: var(--ink); }
+.techstack__scene .ws-red { fill: var(--z-color-danger); }
+.techstack__scene .ws-green { fill: var(--z-color-success); }
+.techstack__scene .ws-green-text { fill: var(--z-color-success); }
+.techstack__scene .ws-caret { fill: var(--blue-btn); }
+/* Gone at rest: shown until its moment, then faded out (a box unticked). */
+.techstack__scene .ws-out { opacity: 0; }
+.techstack__scene .ws-leaf { fill: var(--z-color-success); }
+.techstack__scene .ws-hl { fill: color-mix(in srgb, var(--blue-btn) 10%, transparent); }
+.techstack__scene .ws-check { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.techstack__scene .ws-selected { stroke: var(--blue-btn); stroke-width: 1.2; }
+.techstack__scene .ws-pending { fill: var(--white); stroke: #cfcfd7; stroke-width: 1.2; }
+.techstack__scene .ws-pointer { fill: var(--ink); stroke: #fff; stroke-width: 1; stroke-linejoin: round; }
+.techstack__scene .ws-ring { fill: none; stroke: var(--blue-btn); stroke-width: 1.5; opacity: 0; }
+.techstack__scene .ws-route { fill: none; stroke: #cdcdd5; stroke-width: 1.5; stroke-dasharray: 3 4; }
+.techstack__scene .ws-route-label { font: 500 8.5px var(--z-font-code); fill: var(--z-color-caption); }
+.techstack__scene .ws-trace { fill: none; stroke: var(--blue-btn); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.techstack__scene :is(.ws-loop, .ws-loop-head) { fill: none; stroke: var(--blue-btn); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.techstack__scene .ws-axis { fill: none; stroke: #cfcfd7; stroke-width: 1.2; }
+.techstack__scene .ws-curve-base { fill: none; stroke: #e4e4ea; stroke-width: 2; }
+/* The robot from the front: a graphite hull with a sensor strip, light legs on dark knee servos with a blue hub; the
+   back pair greyer, behind. `--sim` is MuJoCo's blue wireframe of it. The limbs' stroke widths are set in the markup.
+   A shin lifts from its knee: its group's origin (the SVG default box, not its own). */
+.techstack__scene .ws-hull { fill: #2b2b31; }
+.techstack__scene .ws-hull--sim { fill: color-mix(in srgb, var(--blue-btn) 8%, #fff); stroke: var(--blue-btn); stroke-width: 1.2; }
+.techstack__scene .ws-hull-line { fill: none; stroke: #45454e; stroke-width: 1.2; stroke-linecap: round; }
+.techstack__scene .ws-hull-line--sim { stroke: color-mix(in srgb, var(--blue-btn) 40%, #fff); }
+.techstack__scene .ws-visor { fill: #121216; }
+.techstack__scene .ws-visor--sim { fill: #fff; stroke: var(--blue-btn); stroke-width: 1.2; }
+.techstack__scene .ws-scan-glow { fill: color-mix(in srgb, var(--blue-btn) 35%, transparent); }
+.techstack__scene .ws-scan-light { fill: var(--blue-btn); }
+.techstack__scene .ws-vent { fill: none; stroke: #4a4a53; stroke-width: 1.4; stroke-linecap: round; }
+.techstack__scene .ws-vent--sim { stroke: color-mix(in srgb, var(--blue-btn) 40%, #fff); }
+.techstack__scene :is(.ws-limb, .ws-limb-edge) { fill: none; stroke-linecap: round; }
+.techstack__scene .ws-limb { stroke: #ececf0; }
+.techstack__scene .ws-limb--back { stroke: #d8d8de; }
+.techstack__scene .ws-limb--sim { stroke: color-mix(in srgb, var(--blue-btn) 10%, #fff); }
+.techstack__scene .ws-limb-edge { stroke: #a2a2ad; }
+.techstack__scene .ws-limb-edge--back { stroke: #b4b4be; }
+.techstack__scene .ws-limb-edge--sim { stroke: var(--blue-btn); }
+.techstack__scene .ws-shin { fill: #ececf0; stroke: #a2a2ad; stroke-width: 1.2; stroke-linejoin: round; }
+.techstack__scene .ws-shin--back { fill: #d8d8de; stroke: #b4b4be; }
+.techstack__scene .ws-shin--sim { fill: color-mix(in srgb, var(--blue-btn) 10%, #fff); stroke: var(--blue-btn); }
+.techstack__scene .ws-pad { fill: #2b2b31; }
+.techstack__scene .ws-pad--back { fill: #55555e; }
+.techstack__scene .ws-pad--sim { fill: var(--blue-btn); }
+.techstack__scene .ws-joint { fill: #2b2b31; }
+.techstack__scene .ws-joint--back { fill: #4a4a53; }
+.techstack__scene .ws-joint--sim { fill: color-mix(in srgb, var(--blue-btn) 30%, #fff); stroke: var(--blue-btn); stroke-width: 1.2; }
+.techstack__scene .ws-hub { fill: var(--blue-btn); }
+.techstack__scene .ws-hub--back { fill: color-mix(in srgb, var(--blue-btn) 60%, #2b2b31); }
+.techstack__scene .ws-hub--sim { fill: #fff; stroke: var(--blue-btn); stroke-width: 1; }
+.techstack__scene .ws-slot { fill: none; stroke: #c4c4cd; stroke-width: 1.4; stroke-linecap: round; }
+.techstack__scene .ws-slot--sim { stroke: color-mix(in srgb, var(--blue-btn) 45%, #fff); }
+.techstack__scene .ws-foot { transform-box: view-box; transform-origin: 0 0; }
+.techstack__scene .ws-shadow { fill: #ececf1; }
+.techstack__scene .ws-floor { fill: none; stroke: #e2e2ea; stroke-width: 1; }
+
+/* Scale and spin about the part's own centre; a bar grows from its start. */
+.techstack__scene :is(.ws-pop, .ws-ring, .ws-spin, .ws-grow-x, .ws-grow-y) { transform-box: fill-box; transform-origin: center; }
+.techstack__scene .ws-grow-x { transform-origin: left center; }
+.techstack__scene .ws-grow-y { transform-origin: center bottom; }
+
+/* ---------- The film: motion ---------- */
+.techstack__scene[data-play] .ws-in { animation: ws-in 520ms var(--z-ease-out) var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-fade { animation: ws-fade 360ms linear var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-out { animation: ws-out 200ms linear var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-pop { animation: ws-pop 480ms var(--z-ease-spring) var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-grow-x { animation: ws-grow-x 560ms var(--z-ease-out) var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-grow-y { animation: ws-grow-y 680ms var(--z-ease-out) var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-trace { animation: ws-trace 480ms cubic-bezier(.65, 0, .35, 1) var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-trace--slow { animation-duration: 900ms; }
+.techstack__scene[data-play] .ws-type { animation: ws-type 300ms var(--z-ease-out) var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-pointer { animation: ws-pointer 540ms var(--z-ease-out) var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-ring { animation: ws-ring 560ms var(--z-ease-out) var(--d, 0ms) both; }
+.techstack__scene[data-play] .ws-spin { animation: ws-spin 800ms linear var(--d, 0ms) 2 both; }
+.techstack__scene[data-play] .ws-lift { animation: ws-lift 640ms ease-in-out var(--d, 0ms) 3 both; }
+.techstack__scene[data-play] .ws-scan { animation: ws-scan 1600ms ease-in-out var(--d, 0ms) 2 both; }
+.techstack__scene[data-play] .ws-caret { animation: ws-blink 1s steps(1) var(--d, 0ms) 3 both; }
+
+/* Armed: everything waits on its first frame until the film is seen. */
+.techstack__scene[data-play="hold"],
+.techstack__scene[data-play="hold"] * { animation-play-state: paused !important; }
+
+@keyframes ws-in { from { opacity: 0; translate: 0 10px; } }
+@keyframes ws-fade { from { opacity: 0; } }
+@keyframes ws-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ws-pop { from { opacity: 0; scale: .4; } }
+@keyframes ws-grow-x { from { scale: 0 1; } }
+@keyframes ws-grow-y { from { scale: 1 0; } }
+@keyframes ws-trace { from { stroke-dashoffset: 1; } }
+@keyframes ws-type { from { opacity: 0; translate: -6px 0; } }
+@keyframes ws-pointer { from { opacity: 0; translate: 44px -60px; } 30% { opacity: 1; } }
+@keyframes ws-ring { from { opacity: .9; scale: .3; } to { opacity: 0; scale: 1.5; } }
+@keyframes ws-spin { to { rotate: 360deg; } }
+/* A foot lifts outward and back: `--dir` is its side (1 lifts clockwise). */
+@keyframes ws-lift { 0%, 50%, 100% { rotate: 0deg; } 25% { rotate: calc(var(--dir, 1) * 18deg); } }
+/* The sensor's light sweeps to each end of its strip and back to the middle. */
+@keyframes ws-scan { 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
+@keyframes ws-blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .techstack__replay { display: none; }
+}
+
+/* ---------- Narrower ---------- */
+@media (max-width: 1279.98px) {
+  #tech-stack.sec--techstack { padding-block: 112px; }
+  .techstack { gap: 40px; }
+  .techstack__grid { gap: 10px; }
+  .techstack__col { padding: 18px 16px 20px; }
+  .techstack__pick { font-size: 17px; }
+  .techstack__cap b { font-size: 14px; line-height: 19px; }
+  .techstack__tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; }
+}
+
+/* The matrix becomes a row of columns that scrolls sideways, edge to edge of the panel. */
+@media (max-width: 1023.98px) {
+  /* The heading is long: it takes the whole row, and the lead reads under it from the left. */
+  #tech-stack .panel__head { row-gap: 16px; }
+  #tech-stack .panel__head p { flex-basis: 100%; text-align: left; }
+  .techstack { gap: 32px; }
+  .techstack__grid {
+    display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -32px; padding: 2px 32px; scroll-padding-inline: 32px;
+  }
+  .techstack__grid::-webkit-scrollbar { display: none; }
+  .techstack__col { flex: 0 0 240px; scroll-snap-align: start; }
+}
+
+@media (max-width: 809.98px) {
+  #tech-stack.sec--techstack { padding-block: 72px; }
+  .techstack__grid { margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; }
+  .techstack__col { flex-basis: 232px; }
+  .techstack__title { font-size: 20px; line-height: 28px; }
+  .techstack__stage { padding: 16px 12px 10px; }
+  .techstack__tools { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* On a phone the film keeps a readable size and scrolls sideways inside its stage. */
+@media (max-width: 639.98px) {
+  .techstack__scene { width: 600px; max-width: none; }
+  .techstack__hint { display: block; margin-top: -8px; font-size: 14px; line-height: 20px; color: var(--z-color-caption); }
 }
 /* Recommendations: the quotes and their Read more. */
 
@@ -1250,24 +1571,12 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 
 .case-lead-title { font-size: 36px !important; line-height: 44px !important; font-weight: 600 !important; }
 
-.deep-dive-callout {
-  width: 100vw; width: 100cqw; margin-left: calc(50% - 50vw); margin-left: calc(50% - 50cqw);
-  padding: 36px max(24px, calc((100% - 952px) / 2)) 64px;
-  display: grid; justify-items: center; gap: 16px; background: #ccddff;
-}
-
-.deep-dive-callout h2 { width: min(952px, 100%); font-size: 24px; line-height: 32px; font-weight: 500; text-align: center; }
-
 .mouse-cue {
   position: relative; display: grid; place-items: center; width: 24px; height: 40px;
   border: 2px solid rgba(26,26,26,.5); border-radius: 20px;
 }
 
 .mouse-cue i { width: 6px; height: 6px; border-radius: 50%; background: var(--dark); }
-
-.deep-dive-callout .mouse-cue i {
-  animation: mouse-wheel 1.6s ease-in-out infinite;
-}
 
 @keyframes mouse-wheel {
   0%, 100% { transform: translateY(2px); opacity: 1; }
@@ -1391,7 +1700,6 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
   .stack-blocks { padding: 24px; }
   .case-sub--pill { font-size: 18px; line-height: 28px; }
   .case-head--left .case-sub--pill { width: 100%; }
-  .deep-dive-callout { padding: 32px 24px 48px; }
   .hmw-group { gap: 40px; }
   .figure--scroll { min-height: 0; }
   .pullquote { font-size: 20px; line-height: 30px; }
@@ -2236,10 +2544,6 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 /* “Without Design System”分段前的留白 + 蓝色深潜条内部行距（Framer 原版结构） */
 .page-case-element .case { padding-bottom: 0; }
 
-.page-case-element .deep-dive-callout {
-  gap: 26px;
-  margin-top: 96px;
-}
 
 /* 大截图保持直角，不裁掉图像内容（与原版 Framer 一致） */
 .page-case-element .case > section:nth-child(4) .figure img,
