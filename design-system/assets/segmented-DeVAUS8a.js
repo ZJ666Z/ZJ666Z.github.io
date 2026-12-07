@@ -66,6 +66,9 @@ var e=`/* Segmented family.
   transition: none;
 }
 
+/* A finger may drag across the options, so horizontal touches are the switch's. In a row too narrow for it that
+   scrolls sideways, give them back with \`touch-action: pan-x pan-y\` on the switch: a finger then scrolls the row and
+   taps choose (Segmented.tsx starts no touch drag there). */
 .z-segmented[data-drag] {
   touch-action: pan-y;
 }

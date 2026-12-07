@@ -462,7 +462,9 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 .all-projects .ap-filter::-webkit-scrollbar { display: none; }
 .all-projects .ap-filter[data-scroll] { overflow-x: auto; overscroll-behavior-x: contain; }
 .all-projects .ap-filter[data-stuck] { box-shadow: var(--z-shadow-raised), 0 0 0 1px rgb(26 26 26 / 6%); }
+/* When the row scrolls, a finger scrolls it (segmented.css), so the last categories can be reached on a phone. */
 .all-projects .ap-filter > .z-segmented { min-width: max-content; }
+.all-projects .ap-filter[data-scroll] > .z-segmented { touch-action: pan-x pan-y; }
 @media (max-width: 809.98px) {
   .all-projects .ap-filter { --ap-head: 88px; margin-top: -24px; }
 }
@@ -643,6 +645,12 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
   html[data-locale='en'] .hero:not(.hero--about) .hero__card { padding-top: clamp(72px, calc(100svh - 590px), 112px); }
   .hero:not(.hero--about) .hero__text { gap: 12px; }
   .hero:not(.hero--about) .hero__creds { margin-top: 4px; }
+}
+
+/* The narrowest phones (320px): the longest credential ("Cornell · Design & AI Technology", 233px, one line) needs
+   a little more room than 32px sides leave, or the card is wider than the screen. */
+@media (max-width: 359.98px) {
+  .hero:not(.hero--about) .hero__card { padding-inline: 24px; }
 }
 /* Experience cards: the logos, the role and the dates. */
 
@@ -1301,9 +1309,11 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 
 .case > section:first-child { padding-top: 79px; }
 
-.case > section > .wrap, .case section.wrap { display: grid; gap: 32px; }
+/* One column, never wider than the section: without minmax(0, …) a wide image (a 7800px flow) or a pill that won't
+   wrap sets the column's width, and on a phone everything in the section runs off the right edge. */
+.case > section > .wrap, .case section.wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 
-.case-head { width: 100%; min-width: 0; text-align: center; display: grid; gap: 16px; max-width: 720px; margin-inline: auto; }
+.case-head { width: 100%; min-width: 0; text-align: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 720px; margin-inline: auto; }
 
 .case-head .pill {
   justify-self: center;
@@ -2875,7 +2885,8 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 @media (max-width: 809.98px) {
   .hero__card h1.about-title { font-size: 36px; line-height: 44px; margin-bottom: 16px; }
   .hero--about { padding: 108px 0 0; }
-  .hero--about .hero__card { height: 692px; min-height: 692px; padding: 64px 32px; }
+  /* At least 692px, taller when the text needs it (a 320px phone): a fixed height let the links run under the next section. */
+  .hero--about .hero__card { height: auto; min-height: 692px; padding: 64px 32px; }
   .hero--about .about-portrait { margin-bottom: 132px; }
   .hero--about .about-bullets { margin-bottom: 0; font-size: 16px; line-height: 24px; }
   .hero--about .fx-up { display: none; }

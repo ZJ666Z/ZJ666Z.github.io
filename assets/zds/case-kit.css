@@ -764,6 +764,9 @@
   transition: none;
 }
 
+/* A finger may drag across the options, so horizontal touches are the switch's. In a row too narrow for it that
+   scrolls sideways, give them back with `touch-action: pan-x pan-y` on the switch: a finger then scrolls the row and
+   taps choose (Segmented.tsx starts no touch drag there). */
 .z-segmented[data-drag] {
   touch-action: pan-y;
 }
@@ -1485,7 +1488,8 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
 .ck-flows { display: grid; gap: 14px; }
 .ck-flows__switch { display: none; justify-self: start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .ck-flows__switch::-webkit-scrollbar { display: none; }
-.ck-flows__switch > .z-segmented { min-width: max-content; }
+/* The row scrolls sideways under a finger (segmented.css), so its end options can be reached on a phone. */
+.ck-flows__switch > .z-segmented { min-width: max-content; touch-action: pan-x pan-y; }
 .ck-flows__track { display: grid; gap: 24px; }
 .ck-flows[data-live] .ck-flows__switch { display: block; }
 .ck-flows[data-live] .ck-flows__viewport { overflow: hidden; border-radius: var(--z-radius-panel, 32px); }
@@ -1610,7 +1614,8 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
 .page-case:has(.ck-case > section.ck-band:last-child) .footer__block { background: var(--bg); }
 
 /* ---------- Heads ---------- */
-.ck-case .case-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; justify-self: center; }
+/* max-width: centred, the row would take its longest pill's one-line width; held to the column, that pill wraps. */
+.ck-case .case-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; justify-self: center; max-width: 100%; }
 .ck-case > section:not(.ck-band) .case-pills .pill { box-shadow: none; }
 .ck-case .case-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .ck-case .case-head--left { row-gap: 20px; }
@@ -2766,7 +2771,7 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
   .ck-demo__controls-root { flex: 0 1 auto; }
   .ck-demo__views { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 999px; }
   .ck-demo__views::-webkit-scrollbar { display: none; }
-  .ck-demo__views > .z-segmented { min-width: max-content; }
+  .ck-demo__views > .z-segmented { min-width: max-content; touch-action: pan-x pan-y; }
   .ck-demo__caption { display: none; }
   .ck-demo__beat { min-height: 62vh; padding: 10vh 0; }
   .ck-case .ck-demo__body { font-size: 17px; line-height: 28px; }
@@ -3001,13 +3006,14 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
 
 @media (max-width: 1099.98px) {
   .ck-case .ag-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ck-case .ag-run__beats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Same selector as the four-column rule above, or it would win at every width. */
+  .ck-case .ag-run > .ag-run__beats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 809.98px) {
   .ag-stage { padding: 6px; border-radius: var(--r-card, 24px); }
   .ag-stage__canvas { padding: 14px 14px 18px; border-radius: 18px; }
   .ck-case .ag-stage__name { font-size: 20px; line-height: 28px; }
-  .ck-case .ag-specs, .ck-case .ag-specs[data-columns="3"], .ck-case .ag-run__beats { grid-template-columns: minmax(0, 1fr); }
+  .ck-case .ag-specs, .ck-case .ag-specs[data-columns="3"], .ck-case .ag-run > .ag-run__beats { grid-template-columns: minmax(0, 1fr); }
   .ck-case .ag-run > .ag-run__beats { padding: 6px; gap: 6px; border-radius: var(--r-card, 24px); }
   .ag-details .ck-details > summary { padding: 16px 20px; font-size: 16px; line-height: 24px; }
   .page-case-design-agent #demo .ck-sim__stage { height: 1100px; border-radius: var(--r-card, 24px); }

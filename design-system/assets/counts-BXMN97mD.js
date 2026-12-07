@@ -1,4 +1,4 @@
-import{Ut as e}from"./route-wDK6MhFQ.js";var t=`{
+import{Ut as e}from"./route-BiilvdaA.js";var t=`{
   "name": "@zijie/ui",
   "version": "0.2.0",
   "private": true,

@@ -1,4 +1,4 @@
-import{Ft as e,Mt as t,Rn as n,an as r,g as i,mn as a,on as o,wt as s}from"./route-wDK6MhFQ.js";import{t as c}from"./tokens--8wjVqaD.js";import{f as l}from"./docs-CoavHmbA.js";import{A as u,O as d,_ as f,a as p,c as m,f as h,g,h as _,i as v,k as y,l as b,m as x,n as S,o as C,r as w,s as T,t as ee,v as E}from"./kit-DBEil-n2.js";import{t as D}from"./segmented-C5Fr5viM.js";var O=n(),k={raised:{component:`PaymentFlowPicker`,label:`Payment flow`,type:`Flow`,state:`flow`,list:`flows`,initial:`checkout`,options:[{value:`checkout`,label:`Checkout`,done:`Checkout. One flow, one clear status.`},{value:`refund`,label:`Refund`,done:`Refund. Money returns to the original method.`},{value:`withdraw`,label:`Withdraw`,done:`Withdraw. The seller balance lands in the bank.`}]},underline:{component:`BillingPeriod`,label:`Billing`,type:`Period`,state:`period`,list:`periods`,initial:`annual`,options:[{value:`monthly`,label:`Monthly`,done:`Monthly. $12.00 a month, cancel anytime.`},{value:`annual`,label:`Annual`,badge:`−20%`,done:`Annual. $115.20 a year, $28.80 saved.`}]},icon:{component:`CatalogView`,label:`Catalog view`,type:`View`,state:`view`,list:`views`,initial:`grid`,options:[{value:`grid`,label:`Grid`,icon:`grid`,done:`Grid. Photos first, for browsing.`},{value:`list`,label:`List`,icon:`menu`,done:`List. Prices and ratings side by side.`},{value:`picks`,label:`Agent picks`,icon:`spark`,done:`Agent picks. Three matches, each with a reason.`}]},fill:{component:`DeliverySpeed`,label:`Delivery`,type:`Speed`,state:`speed`,list:`speeds`,initial:`express`,options:[{value:`standard`,label:`Standard`,badge:`Free`,done:`Standard. Free, arrives Oct 14–16.`},{value:`express`,label:`Express`,badge:`+$9.00`,done:`Express. $9.00, arrives tomorrow.`}]}},te={variant:`raised`,size:`md`,state:`rest`,drag:!0,value:`checkout`},ne=`// Once, at the app root
+import{Ft as e,Mt as t,Rn as n,an as r,g as i,mn as a,on as o,wt as s}from"./route-BiilvdaA.js";import{t as c}from"./tokens--8wjVqaD.js";import{f as l}from"./docs-iZTzlZPL.js";import{A as u,O as d,_ as f,a as p,c as m,f as h,g,h as _,i as v,k as y,l as b,m as x,n as S,o as C,r as w,s as T,t as ee,v as E}from"./kit-C1NPwQ7x.js";import{t as D}from"./segmented-DeVAUS8a.js";var O=n(),k={raised:{component:`PaymentFlowPicker`,label:`Payment flow`,type:`Flow`,state:`flow`,list:`flows`,initial:`checkout`,options:[{value:`checkout`,label:`Checkout`,done:`Checkout. One flow, one clear status.`},{value:`refund`,label:`Refund`,done:`Refund. Money returns to the original method.`},{value:`withdraw`,label:`Withdraw`,done:`Withdraw. The seller balance lands in the bank.`}]},underline:{component:`BillingPeriod`,label:`Billing`,type:`Period`,state:`period`,list:`periods`,initial:`annual`,options:[{value:`monthly`,label:`Monthly`,done:`Monthly. $12.00 a month, cancel anytime.`},{value:`annual`,label:`Annual`,badge:`−20%`,done:`Annual. $115.20 a year, $28.80 saved.`}]},icon:{component:`CatalogView`,label:`Catalog view`,type:`View`,state:`view`,list:`views`,initial:`grid`,options:[{value:`grid`,label:`Grid`,icon:`grid`,done:`Grid. Photos first, for browsing.`},{value:`list`,label:`List`,icon:`menu`,done:`List. Prices and ratings side by side.`},{value:`picks`,label:`Agent picks`,icon:`spark`,done:`Agent picks. Three matches, each with a reason.`}]},fill:{component:`DeliverySpeed`,label:`Delivery`,type:`Speed`,state:`speed`,list:`speeds`,initial:`express`,options:[{value:`standard`,label:`Standard`,badge:`Free`,done:`Standard. Free, arrives Oct 14–16.`},{value:`express`,label:`Express`,badge:`+$9.00`,done:`Express. $9.00, arrives tomorrow.`}]}},te={variant:`raised`,size:`md`,state:`rest`,drag:!0,value:`checkout`},ne=`// Once, at the app root
 import '@zijie/ui/styles.css';
 
 // Where you need it
@@ -57,6 +57,13 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 const iconSize: Record<SegmentedSize, number> = { sm: 16, md: 18, lg: 20 };
 const DRAG_SLOP = 4;
 const GHOST_LEAVE_DELAY = 60;
+
+/** Whether a touch on the group may pan the page sideways. The switch claims horizontal touches only with
+    \`touch-action: pan-y\` (segmented.css, while it drags); a row that scrolls sideways gives them back (pan-x). */
+function pansSideways(group: HTMLElement): boolean {
+  const action = getComputedStyle(group).touchAction;
+  return action === 'auto' || action === 'manipulation' || action.includes('pan-x');
+}
 
 /** The indicator's span for an option: the whole option, or just its label for the underline. */
 function spanOf(button: HTMLElement, underline: boolean): [number, number] {
@@ -269,6 +276,13 @@ export function Segmented<T extends string>({
     if (!current || current.id !== event.pointerId || !group) return;
     if (!current.dragging) {
       if (!drag || Math.abs(event.clientX - current.x) < DRAG_SLOP) return;
+      // A finger on a switch that lets the page pan sideways (a row too narrow for it, which scrolls) is scrolling the
+      // row: leave the gesture to the browser, so the indicator doesn't chase the finger. Taps still choose.
+      if (event.pointerType !== 'mouse' && pansSideways(group)) {
+        gesture.current = null;
+        setPressed(false);
+        return;
+      }
       current.dragging = true;
       try { group.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
       group.dataset.dragging = '';
