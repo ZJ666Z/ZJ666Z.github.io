@@ -1581,18 +1581,6 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 
 .case-lead-title { font-size: 36px !important; line-height: 44px !important; font-weight: 600 !important; }
 
-.mouse-cue {
-  position: relative; display: grid; place-items: center; width: 24px; height: 40px;
-  border: 2px solid rgba(26,26,26,.5); border-radius: 20px;
-}
-
-.mouse-cue i { width: 6px; height: 6px; border-radius: 50%; background: var(--dark); }
-
-@keyframes mouse-wheel {
-  0%, 100% { transform: translateY(2px); opacity: 1; }
-  60% { transform: translateY(16px); opacity: 0; }
-}
-
 .hmw-group { display: grid; gap: 64px; width: 100%; }
 
 .hmw-quote { font-size: 48px; line-height: 56px; font-weight: 600; }
@@ -1715,10 +1703,6 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
   .pullquote { font-size: 20px; line-height: 30px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mouse-cue i { animation: none; }
-}
-
 @keyframes cue {
   0%, 55%, 100% { transform: translateY(0); opacity: .42; }
   78% { transform: translateY(14px); opacity: 1; }
@@ -1801,6 +1785,52 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 /* `--muted` (#8e8e8e) is 3.3:1 on the canvas; the system keeps it for decoration. Words take the caption grey. */
 .stat span,
 .figure figcaption { color: var(--z-color-caption); }
+/* DeepDive (site/case-kit.tsx): the one cue between two parts of a case, on every case page that has one (Element,
+   Agentic Commerce, TikTok Shop). A round node holding a mouse whose wheel rolls, then one line in the caption grey with
+   its phrase in ink. It always sits between two sections, on the edge between the grey page and a white band, and its
+   line opens the part below: after a band the node closes it (each page family pulls it up onto the band's bottom edge),
+   before a band it opens it (the white starts at the node's middle, here). The room around it is each family's:
+   case-kit.css for the .ck-case pages, tiktok-gate.css for TikTok's. */
+.deep-dive-callout { position: relative; z-index: 1; display: grid; justify-items: center; gap: 20px; text-align: center; }
+.deep-dive-callout__cue {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--white);
+  box-shadow: 0 0 0 1px rgb(20 20 40 / 7%), 0 12px 28px -14px rgb(25 40 110 / 35%);
+}
+.deep-dive-callout .mouse-cue {
+  position: relative; display: grid; width: 18px; height: 28px; padding-top: 5px; place-items: start center;
+  border: 1.5px solid #7c7c84; border-radius: 9px;
+}
+.deep-dive-callout .mouse-cue i {
+  width: 3px; height: 6px; border-radius: 2px; background: var(--z-color-blue-ink, #3f5ad9);
+  animation: ck-deep-wheel 1.8s cubic-bezier(.22, .61, .36, 1) infinite;
+}
+/* Starts at rest, visible: a paused cue (a background tab, reduced motion) still shows its wheel. */
+@keyframes ck-deep-wheel {
+  0% { transform: translateY(0); opacity: 1; }
+  55% { transform: translateY(8px); opacity: 0; }
+  56% { transform: translateY(0); opacity: 0; }
+  80%, 100% { transform: translateY(0); opacity: 1; }
+}
+.deep-dive-callout p { max-width: 960px; margin: 0; font-size: 22px; line-height: 32px; font-weight: 500; color: var(--z-color-caption, #66666e); text-wrap: balance; }
+.deep-dive-callout strong { color: var(--ink); font-weight: 600; }
+
+/* Before a white band: the callout runs the band's full width, white from the node's middle down. */
+.deep-dive-callout:has(+ :is(.ck-band, .tt-band)) {
+  width: 100vw; width: 100cqw; max-width: none;
+  margin-inline: calc(50% - 50vw); margin-inline: calc(50% - 50cqw);
+  background: linear-gradient(transparent 28px, var(--white) 28px);
+}
+
+@media (max-width: 809.98px) {
+  .deep-dive-callout { gap: 16px; }
+  .deep-dive-callout__cue { width: 48px; height: 48px; }
+  .deep-dive-callout p { font-size: 17px; line-height: 26px; }
+  .deep-dive-callout:has(+ :is(.ck-band, .tt-band)) { background: linear-gradient(transparent 24px, var(--white) 24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deep-dive-callout .mouse-cue i { animation: none; opacity: 1; }
+}
 /* TikTok Shop case: what only that page needs (its full content lives in tiktok-gate.css). */
 
 .page-case-tiktok ol {

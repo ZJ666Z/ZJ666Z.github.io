@@ -263,8 +263,15 @@
 /* 密码后第一个就是 Problem 1 白底通栏，顶部用 Framer 白带自身的 128px 起始间距 */
 #tiktok-full-content > section.tt-band:first-child { padding-top: clamp(96px, 8vw, 128px); }
 
-/* 第二个灰底通栏前面已经有 case-continue 滚动提示；仍保留更宽的进入间距 */
-#tiktok-full-content > section:has(.case-continue) + section.tt-band { padding-top: 96px; }
+/* Problem 1 → 2：DeepDive（styles/deep-dive.css）放在 Solution 1 和 Problem 2 白底通栏之间，节点压在通栏上沿，
+   下面一句话在白底里，引出问题 2。上方留出与通栏底部相同的 128px，通栏顶部从这句话往下 128px（同站点其它 case 页） */
+#tiktok-full-content > section:has(+ .deep-dive-callout) { padding-bottom: 128px; }
+#tiktok-full-content > .deep-dive-callout { padding-inline: var(--pad); }
+#tiktok-full-content > .deep-dive-callout + section.tt-band { padding-top: 128px; }
+@media (max-width: 809.98px) {
+  #tiktok-full-content > section:has(+ .deep-dive-callout) { padding-bottom: 64px; }
+  #tiktok-full-content > .deep-dive-callout + section.tt-band { padding-top: 64px; }
+}
 
 /* Problem / Impact 小标题：与站点案例页一致，标题到卡片保持紧凑 */
 #tiktok-full-content .case-subhead { margin-top: 0; margin-bottom: 0; }
@@ -734,13 +741,6 @@
 #tiktok-full-content .panel li { color: var(--ink); }
 
 
-/* Problem 1 → 2 的过渡：两侧细线夹一个滚动提示，复用 .mouse-cue（与 element 页同款鼠标滚动动画） */
-#tiktok-full-content .case-continue {
-  display: grid;
-  gap: 16px;
-  margin: clamp(128px, 11vw, 160px) 0 96px;
-}
-
 /* Post-purchase 标题/正文/卡片使用同一套紧凑节奏。 */
 #tiktok-full-content .tt-compact-title + .tt-definition-list { margin-top: -16px; }
 #tiktok-full-content .tt-definition-list + .tt-compact-problem { margin-top: 0; }
@@ -758,39 +758,6 @@
 #tiktok-full-content .tt-impacts-title + .case-note { margin-top: -20px; }
 #tiktok-full-content .tt-impacts-title + .case-note + .plain-stack { margin-top: -16px; }
 #tiktok-full-content .plain-stack:has(.plain-block) { margin-bottom: 32px; }
-
-#tiktok-full-content .case-continue__rule {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-#tiktok-full-content .case-continue__rule::before,
-#tiktok-full-content .case-continue__rule::after {
-  flex: 1 1 0;
-  height: 1px;
-  background: var(--line);
-  content: "";
-}
-
-@keyframes tiktok-mouse-wheel {
-  0%, 100% { transform: translateY(2px); opacity: 1; }
-  60% { transform: translateY(12px); opacity: .55; }
-}
-
-#tiktok-full-content .case-continue__rule .mouse-cue i { animation: tiktok-mouse-wheel 1.6s ease-in-out infinite; }
-
-#tiktok-full-content .case-continue p {
-  color: #a7a7a7;
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 500;
-  text-align: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #tiktok-full-content .case-continue__rule .mouse-cue i { animation: none; }
-}
 
 /* 列表符号：Framer 用的是小中点，缩进也更宽 */
 #tiktok-full-content ul { padding-inline-start: 22px; }

@@ -1579,33 +1579,10 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
 }
 .ck-case > section.ck-band + section { padding-top: 128px; }
 .ck-case > section:not(.ck-band):has(+ .ck-band) { padding-bottom: 128px; }
-/* DeepDive between two sections: the band closes the one above, and the next opens as after a band. */
-
-/* ---------- DeepDive: from the whole to one of its parts ----------
-   A round node with the scroll cue, then one line in the caption grey with its phrase in ink. Right after a band the
-   node sits on the band's edge, half on each side, and the line opens the grey below. */
-.deep-dive-callout { position: relative; z-index: 1; display: grid; justify-items: center; gap: 20px; text-align: center; }
-.deep-dive-callout__cue {
-  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--white);
-  box-shadow: 0 0 0 1px rgb(20 20 40 / 7%), 0 12px 28px -14px rgb(25 40 110 / 35%);
-}
-.deep-dive-callout .mouse-cue {
-  width: 18px; height: 28px; padding-top: 5px; place-items: start center;
-  border: 1.5px solid #7c7c84; border-radius: 9px;
-}
-.deep-dive-callout .mouse-cue i {
-  width: 3px; height: 6px; border-radius: 2px; background: var(--z-color-blue-ink, #3f5ad9);
-  animation: ck-deep-wheel 1.8s cubic-bezier(.22, .61, .36, 1) infinite;
-}
-/* Starts at rest, visible: a paused cue (a background tab, reduced motion) still shows its wheel. */
-@keyframes ck-deep-wheel {
-  0% { transform: translateY(0); opacity: 1; }
-  55% { transform: translateY(8px); opacity: 0; }
-  56% { transform: translateY(0); opacity: 0; }
-  80%, 100% { transform: translateY(0); opacity: 1; }
-}
-.deep-dive-callout p { max-width: 960px; margin: 0; font-size: 22px; line-height: 32px; font-weight: 500; color: var(--z-color-caption, #66666e); text-wrap: balance; }
-.deep-dive-callout strong { color: var(--ink); font-weight: 600; }
+/* ---------- DeepDive: where it sits (its look: styles/deep-dive.css) ----------
+   Between two sections. After a band its node sits on the band's bottom edge, half on each side; before a band, on the
+   band's top edge (the callout carries the band's white from there). The section above leaves it room, the one below
+   opens closer than after a band. */
 .ck-case > section:has(+ .deep-dive-callout) { padding-bottom: 96px; }
 .ck-case > .deep-dive-callout { padding-inline: var(--pad); }
 .ck-case > section.ck-band + .deep-dive-callout { margin-top: -28px; }
@@ -1723,14 +1700,6 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
   padding: 0 .3em; border-radius: 999px; background: var(--dark); color: #ffaa93; font-weight: inherit;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-
-/* ---------- "Scroll down to continue" (TikTok's case-continue) ---------- */
-.ck-case .case-continue { display: grid; gap: 16px; margin-top: 64px; }
-.ck-case .case-continue__rule { display: flex; align-items: center; gap: 24px; }
-.ck-case .case-continue__rule::before,
-.ck-case .case-continue__rule::after { content: ""; flex: 1 1 0; height: 1px; background: var(--line); }
-.ck-case .case-continue .mouse-cue i { animation: mouse-wheel 1.6s ease-in-out infinite; }
-.ck-case .case-continue p { font-size: 12px; line-height: 18px; font-weight: 500; color: var(--z-color-caption, #6b6b6b); text-align: center; }
 
 /* ---------- Placeholders for images still to come, and the hero without its video ---------- */
 .ck-placeholder {
@@ -1995,10 +1964,7 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
   .ck-case > section:not(.ck-band):has(+ .ck-band) { padding-bottom: 64px; }
   .ck-case > section:has(+ .deep-dive-callout) { padding-bottom: 56px; }
   .ck-case > .deep-dive-callout + section { padding-top: 64px; }
-  .deep-dive-callout { gap: 16px; }
-  .deep-dive-callout__cue { width: 48px; height: 48px; }
   .ck-case > section.ck-band + .deep-dive-callout { margin-top: -24px; }
-  .deep-dive-callout p { font-size: 17px; line-height: 26px; }
   .ck-case .ck-title:not(:first-child) { margin-top: 32px; }
   .ck-case .ck-sub:not(:first-child) { margin-top: 16px; }
   .ck-case :is(.ck-stats--2, .ck-stats--3),
@@ -2017,11 +1983,6 @@ html[data-locale="en"] .ck-live[data-device='browser'] .ck-live__title { font-si
   .ck-option { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .ck-option__body { padding: 24px; }
   .ck-options__track { grid-auto-columns: 88%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ck-case .case-continue .mouse-cue i { animation: none; }
-  .deep-dive-callout .mouse-cue i { animation: none; opacity: 1; }
 }
 
 /* ---------- Look: a block's text size and colour, chosen in the editor (site/edit.ts `look`) ----------
