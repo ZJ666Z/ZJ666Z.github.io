@@ -20,9 +20,6 @@ html.intro-play .hero__text > *, html.intro-play .hero__card > .fx-up { opacity:
 .zi__tiles { position: absolute; left: 0; top: 0; overflow: visible; }
 .zi__actor { position: absolute; overflow: hidden; }
 .zi__inner, .zi__top { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.zi__knob { position: absolute; }
-.zi__cicon { position: absolute; overflow: visible; }
-.zi__cicon path { fill: currentColor; }
 
 /* scene type */
 .zi-a { position: absolute; white-space: nowrap; line-height: 1; }
@@ -32,65 +29,53 @@ html.intro-play .hero__text > *, html.intro-play .hero__card > .fx-up { opacity:
 .zi-rt { transform: translate(-100%, 0); }
 .zi-sw { position: relative; display: inline-block; vertical-align: top; }
 .zi-sw > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
-.zi-ico { display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .zi-dim { color: #8a8a8f; }
 .zi-logo { display: block; height: auto; }
-.zi__skills { position: absolute; inset: 0; pointer-events: none; }
-.zi-take {
-  position: absolute; left: 0; top: 0; transform-origin: 100% 0; white-space: nowrap;
-  display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 11px; border-radius: 999px;
-  background: #1f1f22; box-shadow: inset 0 0 0 1px #2e2e32; font: 600 14px/1 var(--font); color: #fff;
+/* A logo on a dark surface: one white silhouette. */
+.zi-logo--mono { filter: brightness(0) invert(1); }
+
+/* The claim, in screen space and the same for every beat: the capability, what was owned, the number,
+   what the number is. Four sizes in all; the number's size is set by the widest value (intro.js). */
+.zi-claim { position: absolute; left: 0; top: 0; pointer-events: none; }
+.zi-cl-head { position: absolute; left: 0; right: 0; bottom: calc(100% + 22px); }
+.zi-cl-head .zi-sw { display: block; height: 0; }
+.zi-cl-head .zi-sw > span { top: auto; bottom: 0; width: 100%; white-space: normal; }
+.zi-cl-k { display: block; margin-bottom: 14px; font: 600 15px/1 var(--font); color: #6488ff; letter-spacing: .01em; }
+/* keep-all: a Chinese role breaks at its spaces and commas, never inside a word. */
+.zi-cl-role { display: block; font: 500 22px/1.4 var(--font); color: #e4e4e8; text-wrap: balance; word-break: keep-all; }
+.zi-cl-num { position: relative; font: 700 72px/1 var(--font); color: #fff; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.zi-cl-num .zi-sw { display: block; height: 100%; }
+.zi-cl-num i { font-style: normal; }
+.zi-cl-probe { position: absolute; visibility: hidden; white-space: nowrap; }
+.zi-cl-sub { position: absolute; left: 0; top: calc(100% + 16px); font: 500 16px/1 var(--font); color: #8a8a8f; }
+.zi-cl-sub .zi-sw { display: block; height: 16px; }
+
+/* The hand-over: the last number flies into the hero line and becomes its highlighted phrase. The word copies
+   the page's phrase (font, colour, smoothing) in intro.js, so swapping to the real text is invisible. */
+.zi-fly { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; }
+.zi-fly-num {
+  position: absolute; white-space: nowrap; transform-origin: 0 0;
+  font: 700 72px/1 var(--font); letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: #fff;
 }
-.zi-take i { width: 7px; height: 7px; border-radius: 50%; background: #6488ff; }
-.zi-brand { display: flex; align-items: center; gap: 8px; font: 600 14px/1 var(--font); color: #fff; }
-.zi-mark { width: 104px; height: 64px; display: grid; place-items: center; }
-.zi-toastt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 600 18px/1 var(--font);
-  color: #1a1a1a;
-}
-.zi-okay { transform: scale(0); }
-.zi-okay circle { fill: #4b6bf3; }
-.zi-okay path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-.zi-t12 { font: 600 12px/1 var(--font); color: #8a8a8f; }
-.zi-tag { font: 600 12px/1 var(--font); color: #8a8a8f; letter-spacing: .02em; }
-.zi-h1 { font: 700 36px/1 var(--font); color: #1a1a1a; letter-spacing: -.025em; }
-.zi-sub { font: 500 15px/1 var(--font); color: #8a8a8f; }
+.zi-fly-word { position: absolute; white-space: nowrap; opacity: 0; }
+
+/* Who: the credentials row. */
+.zi-who-div { width: 1px; height: 26px; background: #e3e2e6; }
+
+/* Design: a component in skeleton, its corner on a token. */
+.zi-sk { display: block; height: 8px; border-radius: 4px; background: #26262a; }
+.zi-sk--icon { width: 44px; height: 44px; border-radius: 12px; background: #2e2e33; }
+.zi-sk--t { height: 12px; border-radius: 6px; background: #3a3a3f; }
+.zi-sk--s { height: 10px; border-radius: 5px; background: #2c2c30; }
 .zi-chip {
-  height: 36px; padding: 0 14px; border-radius: 18px; background: #f1f0f3;
-  display: flex; align-items: center; font: 600 13px/1 var(--font); color: #1a1a1a;
+  height: 36px; padding: 0 14px; border-radius: 18px; background: #2a2a2e;
+  display: flex; align-items: center; font: 600 13px/1 var(--font); color: #f2f2f4;
 }
 .zi-chip .zi-sw { height: 13px; }
-.zi-stat { transform: translateX(-100%); text-align: right; }
-.zi-stat b { display: block; font: 700 28px/1 var(--font); color: #4b6bf3; letter-spacing: -.02em; }
-.zi-stat span { display: block; margin-top: 8px; font: 500 13px/1 var(--font); color: #8a8a8f; }
-.zi-badge { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
-.zi-badge .zi-chk { stroke-width: 2.4; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-.zi-toastt .zi-sw { height: 18px; }
-.zi-toasts { font: 500 13.5px/1 var(--font); color: #8a8a8f; }
-.zi-toasts .zi-sw { height: 14px; }
-.zi-itile { width: 44px; height: 44px; border-radius: 12px; background: #f1f0f3; }
-.zi-itile svg { position: absolute; left: 11px; top: 11px; }
-.zi-sa { color: #1a1a1a; }
-.zi-sb { color: #4b6bf3; opacity: 0; }
-.zi-t16 { font: 600 16px/1 var(--font); color: #1a1a1a; }
-.zi-t15 { font: 600 15px/1 var(--font); }
-.zi-t14 { font: 600 14px/1 var(--font); color: #1a1a1a; }
-.zi-t14d { font: 500 14px/1 var(--font); color: #8a8a8f; }
-.zi-t13 { font: 500 13px/1 var(--font); color: #8a8a8f; }
-.zi-toggle { width: 52px; height: 32px; border-radius: 16px; }
+
+/* Engineering: the editor. */
 .zi-rule { height: 1px; background: #ecebef; }
 .zi-rule--dark { background: #2a2a2e; }
-.zi-tab { font: 600 16px/1 var(--font); color: #a1a1a6; }
-.zi-tab--ink { color: #1a1a1a; }
-.zi-ring circle { fill: none; }
-.zi-ringtrack { stroke: #2c2c30; stroke-width: 12; }
-.zi-ringarc { stroke: #6488ff; stroke-width: 12; stroke-linecap: round; stroke-dasharray: 0 100; }
-.zi-ringnum { font: 700 46px/1 var(--font); color: #fff; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.zi-ringlab { font: 500 12.5px/1 var(--font); color: #8a8a8f; }
-.zi-ringsub { font: 600 12px/1 var(--font); color: #6488ff; }
 .zi-file { font: 600 12.5px/1 var(--font); color: #cfcfd4; }
 .zi-ai {
   transform: translateX(-100%); font: 600 11px/1 var(--font); color: #6488ff;
@@ -106,10 +91,54 @@ html.intro-play .hero__text > *, html.intro-play .hero__card > .fx-up { opacity:
   display: inline-block; position: relative; top: -2px; margin-left: 12px; vertical-align: middle;
   font: 600 11px/1 var(--font); color: #8a8a8f; border: 1px solid #3a3a3e; border-radius: 5px; padding: 4px 6px;
 }
-.zi-foot { font: 500 13px/1 var(--font); color: #8a8a8f; }
-.zi-foot b { color: #fff; font-weight: 700; }
 .zi-runkey { font: 600 12px/1 var(--font); color: #cfcfd4; border: 1px solid #3a3a3e; border-radius: 6px; padding: 5px 8px; }
-.zi-compile { height: 2px; width: 0; background: #6488ff; }
+.zi-compile { display: block; height: 2px; width: 0; background: #6488ff; }
+.zi-caret { width: 2px; height: 20px; border-radius: 1px; background: #f2f2f4; }
+
+/* AI: the agent's run. */
+.zi-ag-title { font: 600 14px/1 var(--font); color: #f2f2f4; }
+.zi-ag-title i { font-style: normal; color: #6488ff; }
+.zi-ag-row { display: flex; align-items: center; gap: 12px; font: 500 15px/1 var(--font); color: #6e6e73; }
+.zi-ag-row.is-on { color: #f2f2f4; }
+.zi-ag-dot { display: block; overflow: visible; }
+.zi-ag-dot circle, .zi-ag-dot path { transform-origin: 10px 10px; }
+.zi-ag-ring { fill: none; stroke: #3a3a3e; stroke-width: 1.6; }
+.zi-ag-spin { fill: none; stroke: #6488ff; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 28 100; opacity: 0; }
+.zi-ag-fill { fill: #4b6bf3; transform: scale(0); }
+.zi-ag-chk { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+
+/* Research: the notification. */
+.zi-toastt { display: flex; align-items: center; gap: 8px; font: 600 18px/1 var(--font); color: #f2f2f4; }
+.zi-okay { transform: scale(0); }
+.zi-okay circle { fill: #4b6bf3; }
+.zi-okay path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.zi-toasts { font: 500 13.5px/1 var(--font); color: #8a8a8f; }
+
+/* Product: the lines owned, in two groups; chips light up as they are claimed (colours set in intro.js). */
+.zi-lines { display: grid; gap: 20px; white-space: normal; }
+.zi-ln-k { margin-bottom: 10px; font: 600 12.5px/1 var(--font); color: #8a8a8f; letter-spacing: .01em; }
+.zi-ln-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.zi-ln-c {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 16px;
+  font: 600 14px/1 var(--font); white-space: nowrap; color: #f2f2f2; background: #2e2e33;
+}
+
+/* Phone (portrait): the artifact on top at about 1:1, the claim below it. */
+.zi--pt .zi-cl-head { bottom: calc(100% + 16px); }
+.zi--pt .zi-cl-k { font-size: 13px; margin-bottom: 10px; }
+.zi--pt .zi-cl-role { font-size: 17px; }
+.zi--pt .zi-cl-sub { top: calc(100% + 14px); font-size: 14px; }
+.zi--pt .zi-cl-sub .zi-sw { height: 14px; }
+.zi--pt .zi-who-div { height: 20px; }
+.zi--pt .zi-code { font-size: 14px; line-height: 26px; }
+.zi--pt .zi-lines { gap: 14px; }
+.zi--pt .zi-ln-row { gap: 6px; }
+.zi--pt .zi-ln-c { font-size: 13.5px; height: 30px; padding: 0 11px; }
+.zi--pt .zi-ln-k { margin-bottom: 8px; font-size: 13.5px; }
+.zi--pt .zi-toastt { font-size: 17px; }
+.zi--pt .zi-ag-row { font-size: 14px; }
+.zi--pt .zi__selname { font-size: 13px; }
+.zi--pt .zi__selbadge { font-size: 12px; }
 
 /* design-system selection chrome */
 .zi__sel, .zi__sel > * { position: absolute; left: 0; top: 0; }
@@ -152,13 +181,15 @@ html.intro-play .hero__text > *, html.intro-play .hero__card > .fx-up { opacity:
 .zi__bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
 .zi__bars i { display: block; width: 2px; height: 3px; border-radius: 1px; background: currentColor; }
 .zi__cursor { position: absolute; left: 0; top: 0; transform-origin: 6.4px 3.7px; filter: drop-shadow(0 1px 1.2px rgba(0, 0, 0, .35)); pointer-events: none; }
+/* On a phone: a fingertip, pressed from its centre. */
+.zi__cursor--touch { transform-origin: 14px 14px; filter: none; }
+/* On a phone the hint slot says "tap to skip" (no Esc key there): plain text, not a key cap. */
+@media (hover: none) { .zi__esc { border: 0; padding: 0; font-size: 12px; } }
 
 @media (max-width: 809px) {
-  .zi-take { transform-origin: 0 0; }
   .zi__cap { left: 20px; top: 22px; flex-direction: column; gap: 8px; }
   .zi__captext { white-space: normal; }
   .zi__skip { left: 20px; bottom: 26px; }
-  .zi__esc { display: none; }
   .zi__sound { right: 16px; bottom: 18px; }
   .zi__line { bottom: 84px; width: calc(100vw - 64px); }
 }

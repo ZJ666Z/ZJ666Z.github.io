@@ -88,8 +88,8 @@ window.ZIJIEZ_I18N_CONTENT = {
     },
     home: {
       meta: {
-        en: { title: 'Zijie Zhou — Product Designer', description: 'Zijie Zhou is a product designer at TikTok focused on FinTech, turning data and intuition into measurable product growth.' },
-        zh: { title: '周子杰 — 产品设计师', description: '周子杰是一名专注于 FinTech 的 TikTok 产品设计师，将数据与体验洞察转化为可衡量的产品增长。' }
+        en: { title: 'Zijie Zhou — Product Designer', description: 'Zijie Zhou works on product + design at TikTok in FinTech, turning data and intuition into measurable product growth.' },
+        zh: { title: '周子杰 — 产品设计师', description: '周子杰是 TikTok 产品 + 设计师，将 FinTech 领域的数据与体验洞察转化为可衡量的产品增长。' }
       },
       enToZh: {
         ',': '，',

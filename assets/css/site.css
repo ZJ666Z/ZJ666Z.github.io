@@ -542,7 +542,8 @@ html[data-locale="en"] .resume-downloads[data-resume-locale="en"] { display: fle
 
 .hero__lede { max-width: 560px; color: var(--ink-3); }
 
-.hero__lede .accent { color: var(--blue); }
+/* A highlighted phrase never breaks across lines (it is also where the intro's last number lands). */
+.hero__lede .accent { color: var(--blue); white-space: nowrap; }
 
 .hero__graphic {
   position: absolute; top: 0; right: 0; width: 415px; height: 311px;

@@ -1,6 +1,7 @@
 /* Home intro — "Tile by tile".
-   Each career chapter plays one UI scene, then folds into its tile of the hero
-   graphic. In the finale the tiles fuse, the stage lands exactly on the real
+   Who you are, then one beat per capability: its tile blooms into a small artifact
+   that shows the work, beside the claim (the capability, what you owned, one number),
+   then folds back into its tile of the hero graphic. In the finale the tiles fuse, the stage lands exactly on the real
    hero card and the page takes over. Everything drawn is a pure function of t
    (seek); the driver only advances the clock, and warps it when skipping. */
 (() => {
@@ -100,7 +101,7 @@
 
   /* ---------- palette ---------- */
   const WHITE = [255, 255, 255], TILE = hex('#1A1A1A'), STAGE = hex('#111112'), CARD = hex('#1a1a1a');
-  const ACC = hex('#4b6bf3'), ACC2 = hex('#6488ff'), INK = hex('#1a1a1a'), SOFT = hex('#f1f0f3');
+  const ACC = hex('#4b6bf3'), ACC2 = hex('#6488ff');
 
   /* ---------- DOM ---------- */
   const make = html => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
@@ -117,8 +118,15 @@
     <button class="zi__sound" type="button" aria-pressed="false"><span class="zi__bars"><i></i><i></i><i></i><i></i></span><span class="zi__soundtext"></span></button>
   </div>`);
   const Q = s => overlay.querySelector(s);
+  // A phone has no pointer and no Esc key: the cursor becomes a fingertip, the hint says to tap.
+  const TOUCH = matchMedia('(hover: none)').matches;
   const stageEl = Q('.zi__stage'), world = Q('.zi__world'), dots = Q('.zi__dots');
   const cursorEl = Q('.zi__cursor'), hud = Q('.zi__hud'), skipEl = Q('.zi__skip'), soundBtn = Q('.zi__sound');
+  const TIP = TOUCH ? [14, 14] : [6.4, 3.7];   // the point that presses, in the cursor's own pixels
+  if (TOUCH) {
+    cursorEl.innerHTML = '<circle cx="12" cy="12" r="8.5" fill="rgba(255,255,255,.32)" stroke="#fff" stroke-width="1.5"/>';
+    cursorEl.classList.add('zi__cursor--touch');
+  }
   const add = (parent, html) => { const el = make(html); parent.appendChild(el); return el; };
 
   /* Swapping text: its own exit and enter, a short roll with blur. */
@@ -222,15 +230,23 @@
     const el = add(world, '<div class="zi__actor"><div class="zi__inner"></div></div>');
     return { el, inner: el.firstElementChild };
   });
-  const knobEl = add(world, '<div class="zi__knob"></div>');
   const topEl = add(world, '<div class="zi__top"></div>');
   const selEl = add(world, `<div class="zi__sel"><div class="zi__selname">Card</div><div class="zi__selol"></div>
     <i class="zi__selh"></i><i class="zi__selh"></i><i class="zi__selh"></i><i class="zi__selh"></i><i class="zi__selr"></i><div class="zi__selbadge"></div></div>`);
   world.prepend(tileSvg);
   const hudFill = Q('.zi__fill'), hudHead = Q('.zi__head');
-  // Outside the HUD so the collected list can outlive it as the finale's summary.
-  const skillsEl = Q('.zi__scene').insertBefore(make('<div class="zi__skills"></div>'), cursorEl);
+  // The claim lives in screen space, one layout for every beat: label and role, the number, what the number is.
+  const claimEl = Q('.zi__scene').insertBefore(make(`<div class="zi-claim">
+    <div class="zi-cl-head"><span class="zi-sw"><span></span><span></span></span></div>
+    <div class="zi-cl-num"><span class="zi-sw"><span></span><span></span></span></div>
+    <div class="zi-cl-sub"><span class="zi-sw"><span></span><span></span></span></div></div>`), cursorEl);
+  const clHead = swapper(claimEl.querySelector('.zi-cl-head .zi-sw'), 10);
+  const clNum = swapper(claimEl.querySelector('.zi-cl-num .zi-sw'), 16), clSub = swapper(claimEl.querySelector('.zi-cl-sub .zi-sw'), 8);
   const capYear = swapper(Q('.zi__year .zi-sw'), 6), capText = swapper(Q('.zi__captext .zi-sw'), 6);
+  const clRows = ['head', 'num', 'sub'].map(k => claimEl.querySelector(`.zi-cl-${k}`));
+  // The hand-over: the last number flies into the hero line and becomes its last highlighted phrase.
+  const flyEl = Q('.zi__scene').insertBefore(make('<div class="zi-fly"><span class="zi-fly-num"></span><span class="zi-fly-word"><span></span></span></div>'), cursorEl);
+  const flyNum = flyEl.firstElementChild, flyWord = flyEl.lastElementChild;
 
   function measure() {
     const vw = innerWidth, vh = innerHeight, portrait = vh > vw * 1.05;
@@ -244,36 +260,79 @@
 
   function build() {
     M = measure();
+    overlay.classList.toggle('zi--pt', M.portrait);   // phone: artifact on top, the claim below (intro.css)
     const chapters = data.chapters;
     const tl = TL = {
-      cam: { x: new Track(0), y: new Track(0), ls: new Track(0) },
-      actors: actors.map(() => ({ x: new Track(0), y: new Track(0), w: new Track(0), h: new Track(0), r: new Track(0), col: new ColorTrack(WHITE), vis: [] })),
-      knob: { e: [0, 1, 2, 3].map(() => new Track(0)), col: new ColorTrack(WHITE), vis: [] },
-      layers: [], updates: [], cursor: [], press: [], cues: [], caps: [], tiles: new Map(), stars: [], chips: [],
+      cam: { x: new Track(0), y: new Track(0), ls: new Track(0) }, claimY: new Track(null),
+      actors: actors.map(() => ({ x: new Track(0), y: new Track(0), w: new Track(0), h: new Track(0), r: new Track(0), col: new ColorTrack(WHITE), vis: [], edge: [] })),
+      layers: [], updates: [], cursor: [], cursorVis: [], press: [], cues: [], caps: [], tiles: new Map(), stars: [],
     };
-    actors.forEach(a => (a.inner.innerHTML = '')); topEl.innerHTML = ''; skillsEl.innerHTML = '';
+    actors.forEach(a => (a.inner.innerHTML = '')); topEl.innerHTML = '';
+    layoutClaim();
     let S = 0; const starts = [];
     chapters.forEach(ch => { starts.push(S); S += ch.beats * BEAT; });
     const F = tl.F = S;
     tl.END = F + 2.1;
 
-    const camKey = (t, x, y, w, h, s = SP.cam) => { tl.cam.x.to(t, x, s); tl.cam.y.to(t, y, s); tl.cam.ls.to(t, Math.log(fit(w, h)), s); };
+    const camKey = (t, x, y, w, h, s = SP.cam) => camKeyS(t, x, y, fit(w, h), s);
+    const camKeyS = (t, x, y, sc, s = SP.cam) => { tl.cam.x.to(t, x, s); tl.cam.y.to(t, y, s); tl.cam.ls.to(t, Math.log(sc), s); };
+    // Frame a beat: the artifact on the left, centred on the beat's own claim (its role may run one line or two);
+    // on a phone, the artifact centred in the room above that claim.
+    const artCam = (t, C, w, h, s = SP.cam, i = 0) => {
+      const B = tl.claimBox, cl = B.beats[i]; let sc, sx, sy, y = B.numTop;
+      if (M.portrait) {
+        sc = clamp(Math.min(0.88 * M.vw / (w + 24), cl.room / (h + 24)), 0.45, 1.6);
+        const ah = h * sc, top = B.Yc - (ah + B.G + cl.cv) / 2;
+        sx = M.vw / 2; sy = top + ah / 2; y = top + ah + B.G + cl.head + B.hgap;
+      } else {
+        const right = B.left - 72, room = right - Math.max(48, M.vw * 0.06);
+        sc = clamp(Math.min(room / (w + 24), 0.58 * M.vh / (h + 40)), 0.45, 1.4); sx = right - (w + 24) * sc / 2; sy = cl.cy;
+      }
+      camKeyS(t, C[0] - (sx - M.vw / 2) / sc, C[1] - (sy - M.vh / 2) / sc, sc, s);
+      claimAt(t, y, s);
+    };
+    // The claim's top (its number row) follows the camera's spring; the last beat's is the one the number flies from.
+    const claimAt = (t, y, s) => {
+      const B = tl.claimBox; y = Math.round(y);
+      if (tl.claimY.v0 == null) tl.claimY.v0 = y; else tl.claimY.to(t, y, s);
+      B.numTop = y; B.y0 = y - B.hgap - B.headMax - 24; B.y1 = y + B.size + B.subH + 24;
+    };
     const first = tiles.get(chapters[0].cell.join(','));
     tl.cam.x.v0 = first.cx; tl.cam.y.v0 = first.cy; tl.cam.ls.v0 = Math.log(fit(190, 190));
     tl.dot = [first.cx, first.cy];
 
+    const heads = [], nums = [], subs = [];
     let prevLeave = 0, prev = null;
     chapters.forEach((ch, i) => {
       const tile = tiles.get(ch.cell.join(','));
-      const ctx = { ch, i, S: starts[i], E: starts[i] + ch.beats * BEAT, A: tl.actors[i % 2], el: actors[i % 2], tile, C: [tile.cx, tile.cy], prev, next: chapters[i + 1], arrive: prevLeave, camKey };
+      const ctx = { ch, i, S: starts[i], E: starts[i] + ch.beats * BEAT, A: tl.actors[i % 2], el: actors[i % 2], tile, C: [tile.cx, tile.cy], prev, arrive: prevLeave, artCam: (t, C, w, h, s) => artCam(t, C, w, h, s, i) };
       const out = scenes[ch.scene](ctx);
       tl.tiles.set(tile.key, { appear: out.swap, iconBlur: out.iconBlur !== false });
-      tl.caps.push([ctx.S, ch.year, L(ch.caption)]);
+      // The claim: label and role roll in with the beat, the number once the artifact has made its point.
+      const c = ch.claim, h0 = out.head ?? ctx.S + 0.04;
+      heads.push([h0, headHtml(c)]);
+      if (i) nums.push([h0, '']), subs.push([h0, '']);
+      nums.push([out.num, valueHtml(c)]); subs.push([out.num + 0.06, esc(L(c.sub))]);
+      if (c.count) tl.count = { t: out.num + 0.1, from: c.count[0], to: c.count[1] };
+      tl.caps.push([ctx.S, ch.year ?? '', L(c.label)]);
       prevLeave = out.leave; prev = { ...ctx, ...out };
     });
+    clHead.set(heads); clNum.set(nums); clSub.set(subs);
 
-    /* finale: skill tiles bloom, every star grows, the stage lands on the card */
-    camKey(F + 0.12, 400, 300, 940, 720, SP.cam);
+    /* finale: the rest of the tiles bloom, every star grows, the stage lands on the card */
+    tl.fly = layoutFly(chapters.at(-1).claim, F);
+    if (tl.fly) {
+      // The graphic assembles beside the phrase, never on top of it: above it where that keeps it big enough (it is
+      // where the graphic lands, and the number's path stays clear), else to its right.
+      const r = tl.fly.box, pad = 56, edge = Math.max(40, M.vw * 0.04), top = Math.max(48, M.vh * 0.06), sc0 = fit(940, 720);
+      const room = [
+        [r.left + r.width + pad, M.vw - edge, top, M.vh - top],   // to the right
+        [M.vw * 0.03, M.vw * 0.97, top, r.top - pad],             // above
+      ].map(([x0, x1, y0, y1]) => ({ x0, x1, y0, y1, sc: Math.min(sc0, (x1 - x0) / 940, (y1 - y0) / 720) }));
+      const R = M.portrait || room[1].sc >= 0.8 * room[0].sc ? room[1] : room[0];
+      camKeyS(F + 0.12, 400 - ((R.x0 + R.x1) / 2 - M.vw / 2) / R.sc, 300 - ((R.y0 + R.y1) / 2 - M.vh / 2) / R.sc, R.sc, SP.cam);
+      tl.cues.push([tl.fly.t0, 'sweep', 0.45]);
+    } else camKey(F + 0.12, 400, 300, 940, 720, SP.cam);
     const claimed = new Set(chapters.map(c => c.cell.join(',')));
     const skills = data.finale.map(c => c.join(',')).filter(k => tiles.has(k) && !claimed.has(k));
     for (const k of tiles.keys()) if (!claimed.has(k) && !skills.includes(k)) skills.push(k);
@@ -283,17 +342,99 @@
     tl.land = F + 1.0; tl.swap = F + 1.5;
     tl.caps.push([F, 'Now', L(data.now)]);
     tl.cues.push([F + 0.94, 'fuse', 0.8], [F + 1.0, 'land', 0.9], [F + 1.75, 'ding', 0.8]);
-    tl.cursor.push({ t0: F + 0.1, t1: F + 0.6, to: ['s', 0.9, 1.08] });
 
-    // Stage dots reveal from the first dot; HUD years for the timeline.
-    tl.years = chapters.map(c => c.year).concat(['Now']);
+    tl.years = chapters.map(c => L(c.claim.label)).concat(['Now']);
     tl.starts = starts.concat([F]);
 
-    for (const tr of [tl.cam.x, tl.cam.y, tl.cam.ls, ...tl.knob.e, tl.knob.col]) tr.done();
+    if (tl.claimY.v0 == null) tl.claimY.v0 = tl.claimBox.numTop;
+    for (const tr of [tl.cam.x, tl.cam.y, tl.cam.ls, tl.claimY]) tr.done();
     tl.actors.forEach(a => ['x', 'y', 'w', 'h', 'r', 'col'].forEach(k => a[k].done()));
     tl.cursor.sort((a, b) => a.t0 - b.t0);
     capYear.set(tl.caps.map(c => [c[0], esc(c[1])])); capText.set(tl.caps.map(c => [c[0], esc(c[2])]));
     buildHud();
+  }
+
+  /* Size of scene markup, laid out off-screen with the overlay's styles. */
+  function measureHtml(html) {
+    const el = add(Q('.zi__scene'), html);
+    el.style.visibility = 'hidden'; el.style.left = '-9999px'; el.style.top = '0px';
+    const r = { w: el.offsetWidth, h: el.offsetHeight };
+    el.remove();
+    return r;
+  }
+
+  /* The hand-over's layout: from the claim's number to the hero line's last highlighted phrase, measured on the
+     page (it is laid out, just transparent). None if the phrase is missing or wraps: the number then fades. */
+  function layoutFly(c, F) {
+    const span = [...document.querySelectorAll('.hero__lede .accent')].filter(e => e.getClientRects().length).at(-1);
+    if (!span) return null;
+    const tr = heroLede.style.translate; heroLede.style.translate = '';
+    const rects = span.getClientRects(), rect = rects[0];
+    heroLede.style.translate = tr;
+    if (rects.length !== 1) return null;
+    const B = TL.claimBox, cs = getComputedStyle(span);
+    flyNum.textContent = L(c.value); flyNum.style.fontSize = B.size + 'px';
+    flyNum.style.left = B.left + 'px'; flyNum.style.top = B.numTop + 'px';
+    const nw = flyNum.offsetWidth;
+    flyNum.style.transformOrigin = `${(nw / 2).toFixed(2)}px ${(B.size / 2).toFixed(2)}px`;
+    // The word is the page's own phrase, typeset the same way, then nudged onto it to the subpixel.
+    const w = flyWord.firstElementChild;
+    w.textContent = span.textContent;
+    Object.assign(flyWord.style, {
+      left: '0px', top: '0px', font: `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize}/${cs.lineHeight} ${cs.fontFamily}`,
+      letterSpacing: cs.letterSpacing, color: cs.color, webkitFontSmoothing: cs.webkitFontSmoothing || '',
+    });
+    const at = w.getBoundingClientRect();
+    flyWord.style.left = (rect.left - at.left) + 'px'; flyWord.style.top = (rect.top - at.top) + 'px';
+    // While the stage is full screen the phrase reads large, centred on its slot; it settles to the line's size as
+    // the card lands. The number arrives at that large size.
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const big = Math.min(M.portrait ? 1.6 : 1.75, (M.vw - 32) / rect.width, 2 * cx / rect.width - 0.02, 2 * (M.vw - cx) / rect.width - 0.02);
+    flyWord.style.transformOrigin = `${(cx - parseFloat(flyWord.style.left)).toFixed(2)}px ${(cy - parseFloat(flyWord.style.top)).toFixed(2)}px`;
+    return {
+      span, rect, big, sEnd: parseFloat(cs.fontSize) * big / B.size, t0: F + 0.12,
+      from: [B.left + nw / 2, B.numTop + B.size / 2], to: [cx, cy],
+      box: { left: cx - rect.width * big / 2, top: cy - rect.height * big / 2, width: rect.width * big, height: rect.height * big },
+    };
+  }
+
+  /* The claim's layout, in screen space. One number size for every beat: the widest value decides it. */
+  const valueHtml = c => {
+    let s = esc(L(c.value));
+    if (c.count) { const v = String(c.count[1]), k = s.lastIndexOf(v); if (k >= 0) s = `${s.slice(0, k)}<i data-c>${v}</i>${s.slice(k + v.length)}`; }
+    return s;
+  };
+  const headHtml = c => `<b class="zi-cl-k">${esc(L(c.label))}</b><span class="zi-cl-role">${esc(L(c.role))}</span>`;
+  function layoutClaim() {
+    const PT = M.portrait, cw = PT ? M.vw - 48 : Math.min(440, M.vw / 2 - 80);
+    claimEl.style.width = cw + 'px';
+    const numEl = claimEl.querySelector('.zi-cl-num'), base = PT ? 48 : 72;
+    numEl.style.fontSize = base + 'px';
+    const probe = add(numEl, '<span class="zi-cl-probe"></span>');
+    let size = base;
+    for (const ch of data.chapters) { probe.innerHTML = valueHtml(ch.claim); size = Math.min(size, base * cw / Math.max(1, probe.offsetWidth)); }
+    probe.remove();
+    size = Math.floor(size);
+    numEl.style.fontSize = size + 'px'; numEl.style.height = size + 'px';
+    // Each beat's head (label + one or two lines of role), measured at the claim's width.
+    const hp = add(claimEl.querySelector('.zi-cl-head'), '<div style="position:absolute;left:0;right:0;bottom:0;visibility:hidden;white-space:normal"></div>');
+    const heads = data.chapters.map(ch => { hp.innerHTML = headHtml(ch.claim); return hp.offsetHeight; });
+    hp.remove();
+    // Head → number gap and the sub line below the number (intro.css: .zi-cl-head bottom, .zi-cl-sub top + height).
+    const hgap = PT ? 16 : 22, subH = PT ? 28 : 32, headMax = Math.max(...heads), G = 32;
+    // Desktop: the claim centred on the screen for an average head; each artifact then centres on its own claim.
+    // Phone: each beat's artifact, a gap, then its claim, centred as one group between the top and the controls;
+    // the claim glides to its place with the camera (artCam → claimAt), so short and tall artifacts both centre.
+    const avg = heads.reduce((a, b) => a + b, 0) / heads.length;
+    const numTop = Math.round(M.vh / 2 - (size + subH - avg - hgap) / 2);
+    const top0 = Math.max(20, M.vh * 0.04), bottom0 = 72, Yc = top0 + (M.vh - top0 - bottom0) / 2;
+    const beats = heads.map(h => {
+      const cv = h + hgap + size + subH, top = numTop - hgap - h;
+      return { head: h, cv, cy: (top + numTop + size + subH) / 2, room: Math.max(120, Math.min(M.vh - top0 - bottom0 - G - cv, M.vh * 0.42, M.vw * 0.72)) };
+    });
+    const left = Math.round(PT ? 24 : M.vw / 2 + 40);
+    claimEl.style.left = left + 'px'; claimEl.style.top = numTop + 'px';
+    TL.claimBox = { left, cw, numTop, size, hgap, subH, headMax, G, Yc, beats, x0: left - 28, x1: left + cw + 28, y0: numTop - hgap - headMax - 24, y1: numTop + size + subH + 24 };
   }
 
   /* helpers shared by scenes */
@@ -310,250 +451,192 @@
     return el;
   };
   const pos = (x, y) => `left:${x}px;top:${y}px`;
-  const logoImg = (src, w) => `<img class="zi-logo" src="${esc(src)}" alt="" style="width:${w}px">`;
-  const badgeSize = lg => { const h = lg.w / lg.ratio; return [lg.w + 112, Math.max(124, h + 56)]; };
-
-  // Beat one of a chapter: its tile blooms as a badge saying who it was with.
-  // Returns the time the UI may unfold from it.
-  function badge(ctx) {
-    const { A, S, C, ch } = ctx, lg = ch.logo;
-    if (!lg) return S;
-    const [W, H] = badgeSize(lg);
-    bloomTo(A, S, C, W, H, H / 2, WHITE);
-    layer(ctx, `<div class="zi-a zi-c" style="${pos(C[0], C[1])}">${logoImg(lg.src, lg.w)}</div>`, S, S + BEAT, { din: 0.06, dout: 0.1 });
-    ctx.camKey(ctx.arrive, C[0], C[1], W + 170, H + 200);
-    TL.cues.push([S, 'bloom', 0.8]);
-    return S + BEAT;
+  const logoImg = (src, w, cls = '') => `<img class="zi-logo ${cls}" src="${esc(src)}" alt="" style="width:${w}px">`;
+  const SURF = hex('#1c1c1f'), CODE = hex('#19191b');
+  // A capability beat's artifact: its tile blooms into it beside the claim, and folds back before the next beat.
+  function artifact(ctx, W, H, r, col, o = {}) {
+    const { A, S, C, tile } = ctx, at = S + (o.at ?? 0.02), fold = ctx.E - 0.16;
+    bloomTo(A, at, C, W, H, r, col);
+    foldTo(A, fold, tile.color);
+    A.vis.push([S, fold + SWAP, tile.key]);
+    if (o.edge !== false) A.edge.push([at, fold]);
+    ctx.artCam(ctx.arrive + 0.02, C, W, H);
+    return fold;
   }
-  // Beat two: the badge (or nothing) unfolds into the UI surface.
-  const unfold = (ctx, U, w, h, r, col) => {
-    const { A, C } = ctx;
-    if (ctx.ch.logo) { A.w.to(U, w); A.h.to(U, h); A.r.to(U, r); A.col.to(U, col); } else bloomTo(A, U, C, w, h, r, col);
-  };
-  // Last beat: as the chapter settles into its tile, name what the tile stands for,
-  // then collect that name into the list of what the career has added up to.
-  function takeaway(ctx, swap) {
-    const { ch, tile, next } = ctx;
-    if (!ch.takeaway) return;
-    let dy = 1;
-    if (next) { const n = tiles.get(next.cell.join(',')), vx = n.cx - tile.cx, vy = n.cy - tile.cy; if (vy > 0 && Math.abs(vy) >= Math.abs(vx)) dy = -1; }
-    const el = add(skillsEl, `<div class="zi-take"><i></i>${esc(L(ch.takeaway))}</div>`);
-    TL.chips.push({ el, swap, tile, dy, i: TL.chips.length });
-  }
+  // The cursor's press and a key's press share one curve.
+  const pressScale = (t, at) => 1 - 0.12 * (step(t - at + 0.03, SP.press) - step(t - at - 0.06, SP.fast));
 
   const scenes = {
-    /* 2019 — the dot of the logo, the school, then a face: human-centered HCI */
-    hello(ctx) {
-      const { A, S, C, tile, camKey, ch } = ctx, P = BEAT, lg = ch.logo;
-      const [BW, BH] = lg ? badgeSize(lg) : [200, 200];
-      A.x.set(-1, C[0]); A.y.set(-1, C[1]); A.r.set(-1, 999); A.col.set(-1, WHITE).to(S + 3 * P, tile.color);
-      A.w.set(-1, 0).to(S, 16, SP.pop).to(S + P, BW, SP.shape).to(S + 2 * P, 200, SP.shape);
-      A.h.set(-1, 0).to(S, 16, SP.pop).to(S + P, BH, SP.shape).to(S + 2 * P, 200, SP.shape);
-      A.vis.push([S, S + 3 * P + 0.2, tile.key]);
-      if (lg) layer(ctx, `<div class="zi-a zi-c" style="${pos(C[0], C[1])}">${logoImg(lg.src, lg.w)}</div>`, S + P, S + 2 * P, { din: 0.08, dout: 0.1 });
-      const icon = layer(ctx, `<svg class="zi__cicon" viewBox="0 0 800 600" width="800" height="600" style="${pos(0, 0)}">${tile.iconMarkup}</svg>`, S + 2 * P + 0.06, null, { blur: 6 });
-      // The right eye winks on the off-beat.
-      const paths = [...icon.querySelectorAll('path')];
-      const small = paths.map((p, k) => ({ p, b: tile.icon[k].b })).filter(o => o.b.width < 14 && o.b.height < 16).sort((a, b) => b.b.x - a.b.x)[0];
-      const wink = S + 2.5 * P;
-      TL.updates.push(t => {
-        const on = step(t - (S + 3 * P), SP.color);
-        icon.style.color = rgb(INK.map((c, i) => lerp(c, 255, on)));
-        if (small) {
-          const wk = step(t - (wink - 0.03), SP.press) - step(t - (wink + 0.12), SP.fast);
-          const cx = small.b.x + small.b.width / 2, cy = small.b.y + small.b.height / 2;
-          small.p.setAttribute('transform', `translate(${cx} ${cy}) scale(1 ${(1 - 0.82 * clamp(wk)).toFixed(3)}) translate(${-cx} ${-cy})`);
-        }
+    /* Who you are: the first dot opens into where you work, studied and published, then settles into the face. */
+    who(ctx) {
+      const { A, S, C, tile, ch } = ctx, P = BEAT, PT = M.portrait, logos = ch.copy.logos;
+      const lh = PT ? 20 : 26, gap = PT ? 18 : 26, pad = PT ? 26 : 38;
+      const ws = logos.map(l => lh * l.ratio * (l.scale ?? 1));
+      const W = ws.reduce((a, b) => a + b, 0) + 2 * gap * (logos.length - 1) + 2 * pad, H = PT ? 68 : 88;
+      const open = S + P, fold = ctx.E - 0.2;
+      A.x.set(-1, C[0]); A.y.set(-1, C[1]); A.r.set(-1, 999); A.col.set(-1, WHITE);
+      A.w.set(-1, 0).to(S, 16, SP.pop).to(open, W, SP.shape);
+      A.h.set(-1, 0).to(S, 16, SP.pop).to(open, H, SP.shape);
+      foldTo(A, fold, tile.color);
+      A.vis.push([S, fold + SWAP, tile.key]);
+      let x = C[0] - W / 2 + pad, html = '';
+      logos.forEach((l, k) => {
+        if (k) html += `<i class="zi-a zi-c zi-who-div" style="${pos(x - gap, C[1])}"></i>`;
+        html += `<img class="zi-a zi-l zi-logo" src="${esc(l.src)}" alt="" style="${pos(x, C[1])};width:${ws[k].toFixed(1)}px">`;
+        x += ws[k] + 2 * gap;
       });
-      camKey(S + P - 0.18, C[0], C[1], BW + 170, BH + 200);
-      camKey(S + 2 * P, C[0], C[1], 330, 330);
-      takeaway(ctx, S + 3 * P + 0.2);
-      TL.cues.push([S, 'pop', 0.8], [S + P, 'bloom', 0.8], [S + 2 * P, 'bloom', 0.6], [wink, 'tick2', 0.7], [S + 3 * P, 'pop', 0.6]);
-      return { swap: S + 3 * P + 0.2, leave: S + 3 * P, iconBlur: false };
+      layer(ctx, `<div class="zi-a" style="${pos(0, 0)}">${html}</div>`, open + 0.06, fold, { din: 0.06, dout: 0.08 });
+      ctx.artCam(open - 0.12, C, W, H);
+      TL.cues.push([S, 'pop', 0.8], [open, 'bloom', 0.9], [open + 0.24, 'tick2', 0.6], [fold, 'pop', 0.6]);
+      return { swap: fold + SWAP, leave: fold, head: open + 0.1, num: open + 0.24 };
     },
 
-    /* 2022 — a component snaps back to its design token */
+    /* Design: a component pulled off-spec snaps back to its design token. */
     token(ctx) {
-      const { A, C, tile, camKey, ch } = ctx, P = BEAT, cp = ch.copy;
-      const U = badge(ctx);
-      const W = 440, H = 260, x0 = C[0] - W / 2, y0 = C[1] - H / 2, x1 = x0 + W;
-      unfold(ctx, U, W, H, cp.tokenFrom[1], WHITE);
-      const grab = U + 0.42, rel = U + 2 * P, tout = U + 3 * P, dFrom = 12 + 1.2 * cp.tokenFrom[1], dTo = 12 + 1.2 * 41;
+      const { A, S, C, ch } = ctx, cp = ch.copy, PT = M.portrait;
+      const W = PT ? 300 : 340, H = PT ? 200 : 216, x0 = C[0] - W / 2, y0 = C[1] - H / 2, x1 = x0 + W, ix = 24;
+      const fold = artifact(ctx, W, H, cp.tokenFrom[1], SURF);
+      const grab = S + 0.32, rel = S + 0.82, dFrom = 12 + 1.2 * cp.tokenFrom[1], dTo = 12 + 1.2 * 41, tin = S + 0.08;
       A.r.to(rel, cp.tokenTo[1], SP.snap);
-      foldTo(A, tout, tile.color);
-      A.vis.push([ctx.S, tout + SWAP, tile.key]);
       TL.dsDrag = { grab, rel, x0, y0, x1, y1: y0 + H, dFrom, rTo: cp.tokenTo[1], rFrom: cp.tokenFrom[1], W, H, actor: ctx.i % 2 };
-      layer(ctx, `<div class="zi-a zi-tag" style="${pos(x0 + 32, y0 + 32)}">${esc(L(cp.tag))}</div>`, U, tout);
-      layer(ctx, `<div class="zi-a zi-h1" style="${pos(x0 + 32, y0 + 54)}">${esc(cp.title)}</div>`, U, tout);
-      layer(ctx, `<div class="zi-a zi-sub" style="${pos(x0 + 32, y0 + 104)}">${esc(L(cp.sub))}</div>`, U, tout);
-      const chip = layer(ctx, `<div class="zi-a zi-chip" style="${pos(x0 + 32, y0 + 190)}"><span class="zi-sw"><span></span><span></span></span></div>`, U, tout);
+      // A card in skeleton: what matters here is its corner, not its copy.
+      const sk = (cls, x, y, w) => layer(ctx, `<i class="zi-a zi-sk ${cls}" style="${pos(x, y)}${w ? `;width:${w}px` : ''}"></i>`, tin, fold, { din: 0.06 });
+      sk('zi-sk--icon', x0 + ix, y0 + ix);
+      sk('zi-sk--t', x0 + ix + 58, y0 + ix + 7, PT ? 120 : 150);
+      sk('zi-sk--s', x0 + ix + 58, y0 + ix + 29, PT ? 76 : 96);
+      sk('zi-sk--b', x0 + ix, y0 + 94, W - 2 * ix);
+      sk('zi-sk--b', x0 + ix, y0 + 112, Math.round((W - 2 * ix) * 0.66));
+      const chip = layer(ctx, `<div class="zi-a zi-chip" style="${pos(x0 + ix, y0 + H - 60)}"><span class="zi-sw"><span></span><span></span></span></div>`, tin, fold, { din: 0.06 });
       const chipSw = swapper(chip.firstElementChild, 6);
       const tokenHtml = ([n, v]) => `${esc(n)} <span class="zi-dim">· ${v}</span>`;
-      chipSw.set([[U, tokenHtml(cp.tokenFrom)], [grab, '__live__'], [rel, tokenHtml(cp.tokenTo)]]);
-      layer(ctx, `<div class="zi-a zi-stat" style="${pos(x0 + 408, y0 + 176)}"><b>${esc(cp.stat)}</b><span>${esc(L(cp.statSub))}</span></div>`, rel, tout, { din: 0.04 });
+      chipSw.set([[tin, tokenHtml(cp.tokenFrom)], [grab, '__live__'], [rel, tokenHtml(cp.tokenTo)]]);
       TL.updates.push(t => {
-        if (t < U - 0.1 || t > tout + 0.3) return;
+        if (t < S - 0.1 || t > fold + 0.3) return;
         chipSw(t);
         const [a, b] = chip.firstElementChild.children;
         if (t >= grab && t < rel) b.innerHTML = `radius <span class="zi-dim">· ${Math.round(TL.rNow)}</span>`;
-        if (a.innerHTML.includes('__live__')) a.innerHTML = `radius <span class="zi-dim">· 41</span>`;
+        if (a.innerHTML.includes('__live__')) a.innerHTML = 'radius <span class="zi-dim">· 41</span>';
         chip.firstElementChild.style.width = lerp(a.offsetWidth, b.offsetWidth, +b.style.opacity || 0) + 'px';
       });
-      TL.selWin = [U + 0.08, tout];
-      TL.cursor.push({ t0: U - 0.1, t1: grab - 0.04, to: ['w', x1 - dFrom, y0 + dFrom] });
-      TL.cursor.push({ t0: U + P, t1: U + P + 0.4, to: ['w', x1 - dTo, y0 + dTo] });
-      TL.cursor.push({ t0: U + 2 * P + 0.24, t1: U + 3 * P + 0.3, to: ['s', 0.8, 0.84] });
+      TL.selWin = [S + 0.1, fold];
+      TL.cursor.push({ t0: S - 0.1, t1: grab - 0.04, to: ['w', x1 - dFrom, y0 + dFrom] });
+      TL.cursor.push({ t0: grab + 0.06, t1: rel - 0.1, to: ['w', x1 - dTo, y0 + dTo] });
+      TL.cursor.push({ t0: rel + 0.2, t1: fold, to: ['w', x1 + 26, y0 + H + 34] });
       TL.press.push([grab, rel]);
-      TL.cursorIn = U - 0.12;
-      camKey(U, C[0], C[1], W + 90, H + 110);
-      takeaway(ctx, tout + SWAP);
-      TL.cues.push([U, 'bloom', 0.7], [grab, 'click', 0.5], [rel, 'tick2', 0.9], [rel + 0.02, 'chime', 0.5], [tout, 'pop', 0.6]);
-      return { swap: tout + SWAP, leave: tout };
+      TL.cursorVis.push([S - 0.12, fold + 0.04]);
+      TL.cues.push([S, 'bloom', 0.7], [grab, 'click', 0.5], [rel, 'tick2', 0.9], [rel + 0.02, 'chime', 0.5], [fold, 'pop', 0.55]);
+      return { swap: fold + SWAP, leave: fold, num: rel + 0.02 };
     },
 
-    /* 2024 — the school, then the notification: the paper gets in */
-    toast(ctx) {
-      const { A, C, tile, camKey, ch } = ctx, P = BEAT, cp = ch.copy;
-      const U = badge(ctx);
-      const W = 440, H = 92, x0 = C[0] - W / 2, acc = U + P, fold = U + 1.5 * P;
-      unfold(ctx, U, W, H, 46, WHITE);
-      foldTo(A, fold, tile.color);
-      A.vis.push([ctx.S, fold + SWAP, tile.key]);
-      layer(ctx, `<div class="zi-a zi-l zi-mark" style="${pos(x0 + 14, C[1])}">${logoImg(cp.mark, 84)}</div>`, U, fold, { din: 0.06 });
-      const title = layer(ctx, `<div class="zi-a zi-toastt" style="${pos(x0 + 132, C[1] - 21)}">${esc(L(cp.title))}<svg class="zi-okay" viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="10"/><path pathLength="1" d="M5.6 10.4l2.9 2.9 5.9-6"/></svg></div>`, U, fold, { din: 0.06 });
-      layer(ctx, `<div class="zi-a zi-toasts" style="${pos(x0 + 132, C[1] + 6)}">${esc(L(cp.sub))}</div>`, U, fold, { din: 0.1 });
-      const ok = title.querySelector('svg');
-      TL.updates.push(t => {
-        if (t < U - 0.1 || t > fold + 0.3) return;
-        const k = step(t - acc, SP.pop);
-        ok.style.transform = `scale(${clamp(k, 0, 1.2).toFixed(3)})`;
-        ok.querySelector('path').style.strokeDashoffset = (1 - sweepEase(clamp((t - acc - 0.05) / 0.22))).toFixed(4);
-      });
-      camKey(U, C[0], C[1], W + 120, 260);
-      takeaway(ctx, fold + SWAP);
-      TL.cues.push([U, 'bloom', 0.6], [acc, 'chime', 0.9], [fold, 'pop', 0.55]);
-      return { swap: fold + SWAP, leave: fold };
-    },
-
-    /* 2025 — TikTok checkout: insurance you can tell apart from the warranty, switched on */
-    toggle(ctx) {
-      const { A, E, C, camKey, ch } = ctx, P = BEAT, cp = ch.copy;
-      const U = badge(ctx);
-      const W = 460, H = 214, x0 = C[0] - W / 2, y0 = C[1] - H / 2, ry = y0 + 52;
-      unfold(ctx, U, W, H, 26, WHITE);
-      A.vis.push([ctx.S, E + SWAP, ctx.tile.key]);
-      foldTo(A, E, ctx.tile.color);
-      layer(ctx, `<div class="zi-a zi-l" style="${pos(x0 + 24, y0 + 30)}">${logoImg(cp.brand, cp.brandW ?? 104)}</div>`, U, E);
-      layer(ctx, `<div class="zi-a zi-r zi-t12" style="${pos(x0 + W - 24, y0 + 30)}">${esc(L(cp.context))}</div>`, U, E);
-      layer(ctx, `<div class="zi-a zi-rule" style="${pos(x0 + 24, y0 + 56)};width:${W - 48}px"></div>`, U, E);
-      const icon = layer(ctx, `<div class="zi-a zi-itile" style="${pos(x0 + 24, ry + 22)}"><svg class="zi-ico zi-sa" viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l7 3v5.2c0 4.3-2.9 7.9-7 9.8-4.1-1.9-7-5.5-7-9.8V6l7-3z"/></svg><svg class="zi-ico zi-sb" viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l7 3v5.2c0 4.3-2.9 7.9-7 9.8-4.1-1.9-7-5.5-7-9.8V6l7-3z"/><path d="M9 12.2l2.2 2.2L15.2 10"/></svg></div>`, U, E);
-      layer(ctx, `<div class="zi-a zi-t16" style="${pos(x0 + 82, ry + 24)}">${esc(L(cp.title))}</div>`, U, E);
-      layer(ctx, `<div class="zi-a zi-t13" style="${pos(x0 + 82, ry + 49)}">${esc(L(cp.sub))}</div>`, U, E);
-      const price = layer(ctx, `<div class="zi-a zi-r zi-t15" style="${pos(x0 + 372, ry + 44)}">${esc(cp.price)}</div>`, U, E);
-      const track = layer(ctx, `<div class="zi-a zi-toggle" style="${pos(x0 + 384, ry + 28)}"></div>`, U, E);
-      layer(ctx, `<div class="zi-a zi-rule" style="${pos(x0 + 24, ry + 94)};width:${W - 48}px"></div>`, U, E);
-      layer(ctx, `<div class="zi-a zi-l zi-t14d" style="${pos(x0 + 24, ry + 128)}">${esc(L(cp.foot))}</div>`, U, E);
-      layer(ctx, `<div class="zi-a zi-r zi-t14" style="${pos(x0 + W - 24, ry + 128)}">${esc(L(cp.footValue))}</div>`, U, E);
-      const on0 = U + P;
-      TL.updates.push(t => {
-        if (t < U - 0.1 || t > E + 0.3) return;
-        const on = step(t - on0, SP.fast), hover = step(t - (on0 - 0.06), SP.fast);
-        track.style.background = rgb([230, 229, 233].map((c, i) => lerp(lerp(c, c - 18, hover), ACC[i], on)));
-        icon.querySelector('.zi-sa').style.opacity = 1 - on; icon.querySelector('.zi-sb').style.opacity = on;
-        price.style.color = rgb([138, 138, 143].map((c, i) => lerp(c, INK[i], on)));
-      });
-      // The knob is its own element so it can leave this chapter as the next one's tab indicator.
-      const K = TL.knob, off = [x0 + 387, x0 + 413, ry + 31, ry + 57], onb = [x0 + 407, x0 + 433, ry + 31, ry + 57];
-      K.e.forEach((tr, e) => { tr.set(U - 0.001, off[e]); tr.to(on0, onb[e], [SP.trail, SP.lead, SP.fast, SP.fast][e]); });
-      K.col.set(U - 0.001, WHITE);
-      K.vis.push([U + 0.06, null]); K.shadow = [U, E];
-      TL.cursor.push({ t0: U + 0.02, t1: on0 - 0.08, to: ['w', x0 + 416, ry + 48] });
-      TL.press.push([on0 - 0.04, on0 + 0.06]);
-      camKey(U, C[0], C[1], W + 110, H + 120);
-      takeaway(ctx, E + SWAP);
-      TL.cues.push([U, 'bloom', 0.7], [on0 - 0.04, 'click', 0.6], [on0, 'toggle', 1]);
-      return { swap: E + SWAP, leave: E, knob: true };
-    },
-
-    /* 2026 — same team, full time: three checkout lines, conversion lifted, then the designer ships code */
-    payments(ctx) {
-      const { A, S, C, tile, camKey, ch, prev } = ctx, P = BEAT, cp = ch.copy;
-      const TW = 420, TH = 72, tx0 = C[0] - TW / 2, slots = [0, 1, 2].map(k => [tx0 + 6 + 136 * k, tx0 + 142 + 136 * k]);
-      const tabsAt = S + 0.14, click = S + P, ring = S + 2 * P, code = S + 3 * P, run = S + 4 * P, fold = run + 0.12;
-      bloomTo(A, tabsAt, C, TW, TH, 36, hex('#2a2a2d'));
-      A.w.to(ring, 260, SP.shape); A.h.to(ring, 260, SP.shape); A.r.to(ring, 130, SP.shape); A.col.to(ring, hex('#1f1f21'));
-      A.w.to(code, 540, SP.shape); A.h.to(code, 232, SP.shape); A.r.to(code, 18, SP.shape); A.col.to(code, hex('#19191b'));
-      foldTo(A, fold, tile.color);
-      A.vis.push([tabsAt, fold + SWAP, tile.key]);
-      TL.codeWin = [code, fold];
-      const K = TL.knob, ind = k => [slots[k][0], slots[k][1], C[1] - 30, C[1] + 30];
-      if (!prev?.knob) K.e.forEach((tr, e) => tr.set(tabsAt, ind(0)[e])), K.vis.push([tabsAt + 0.1, null]);
-      K.e.forEach((tr, e) => tr.to(S, ind(0)[e], [SP.fly, SP.flyTrail, SP.fly, SP.fly][e]));
-      K.e.forEach((tr, e) => tr.to(click, ind(2)[e], [SP.trail, SP.lead, SP.fast, SP.fast][e]));
-      const dot = [C[0] - 5, C[0] + 5, C[1] - 105, C[1] - 95];
-      K.e.forEach((tr, e) => tr.to(ring, dot[e], SP.fast));
-      K.col.to(ring, ACC2);
-      K.vis[K.vis.length - 1][1] = ring + 0.2;
-      // Who this is for: the brand rides above whatever surface is showing.
-      const brand = layer(ctx, `<div class="zi-a zi-c zi-brand">${logoImg(cp.brand, cp.brandW ?? 20)}${cp.brandText ? `<span>${esc(L(cp.brandText))}</span>` : ''}</div>`, tabsAt + 0.06, fold, { top: true });
-      TL.updates.push(t => {
-        if (t < tabsAt - 0.1 || t > fold + 0.3) return;
-        const top = A.y.at(t) - Math.max(0, A.h.at(t)) / 2;
-        brand.style.left = C[0] + 'px'; brand.style.top = (top - 30) + 'px';
-      });
-      // Tabs: base labels, and ink labels clipped by the moving indicator.
-      const labels = cp.tabs.map(L);
-      layer(ctx, `<div class="zi-a" style="${pos(0, 0)}">${labels.map((l, k) => `<div class="zi-a zi-c zi-tab" style="${pos((slots[k][0] + slots[k][1]) / 2, C[1])}">${esc(l)}</div>`).join('')}</div>`, tabsAt, ring, { din: 0.08 });
-      const ink = layer(ctx, `<div class="zi-a zi-tabink" style="${pos(tx0, C[1] - TH / 2)};width:${TW}px;height:${TH}px">${labels.map((l, k) => `<div class="zi-a zi-c zi-tab zi-tab--ink" style="${pos((slots[k][0] + slots[k][1]) / 2 - tx0, TH / 2)}">${esc(l)}</div>`).join('')}</div>`, tabsAt, ring, { din: 0.08, top: true });
-      TL.tabInk = { el: ink, x0: tx0, y0: C[1] - TH / 2, win: [tabsAt, ring + 0.1] };
-      // Ring: conversion sweeps from 70% to 80%.
-      const R = 100, arc = layer(ctx, `<svg class="zi-a zi-ring" viewBox="-130 -130 260 260" width="260" height="260" style="${pos(C[0] - 130, C[1] - 130)}"><circle r="${R}" class="zi-ringtrack"/><circle r="${R}" class="zi-ringarc" pathLength="100" transform="rotate(-90)"/></svg>`, ring, code, { din: 0.02 });
-      const num = layer(ctx, `<div class="zi-a zi-c zi-ringnum" style="${pos(C[0], C[1] + 4)}">70%</div>`, ring, code, { din: 0.06 });
-      layer(ctx, `<div class="zi-a zi-c zi-ringlab" style="${pos(C[0], C[1] - 36)}">${esc(L(cp.ringLabel))}</div>`, ring, code, { din: 0.08 });
-      layer(ctx, `<div class="zi-a zi-c zi-ringsub" style="${pos(C[0], C[1] + 42)}">${esc(L(cp.ringSub))}</div>`, ring, code, { din: 0.1 });
-      const a0 = ring + 0.04, a1 = ring + P / 2;
-      TL.updates.push(t => {
-        if (t < ring - 0.1 || t > code + 0.3) return;
-        const v = lerp(0, cp.ringFrom, sweepEase(clamp((t - a0) / 0.22))) + (cp.ringTo - cp.ringFrom) * sweepEase(clamp((t - a1) / 0.24));
-        arc.querySelector('.zi-ringarc').style.strokeDasharray = `${v.toFixed(2)} 100`;
-        num.textContent = `${Math.round(v < cp.ringFrom - 0.5 ? Math.max(0, v) : v)}%`;
-      });
-      // Code: type, AI ghost completion, Tab to accept, ⌘↵ to run.
-      const ex0 = C[0] - 270, ey0 = C[1] - 116, typeT = code + 0.03, ghostT = code + 0.16, acceptT = code + P / 2;
-      layer(ctx, `<div class="zi-a zi-file" style="${pos(ex0 + 22, ey0 + 18)}">${esc(cp.file)}</div>`, code, fold);
-      layer(ctx, `<div class="zi-a zi-ai" style="${pos(ex0 + 518, ey0 + 14)}">✦ AI</div>`, code, fold);
-      layer(ctx, `<div class="zi-a zi-rule zi-rule--dark" style="${pos(ex0, ey0 + 46)};width:540px"></div>`, code, fold);
+    /* Engineering: the fix is typed, AI completes it, Tab accepts, ⌘↵ ships it. */
+    code(ctx) {
+      const { S, C, ch } = ctx, cp = ch.copy, PT = M.portrait;
+      const W = PT ? 320 : 480, H = PT ? 196 : 210, LH = PT ? 26 : 30;
+      const fold = artifact(ctx, W, H, 18, CODE);
+      const ex0 = C[0] - W / 2, ey0 = C[1] - H / 2, tx = ex0 + 24, ty = ey0 + 62, tin = S + 0.1;
+      const first = [...cp.code[0]], typeT = S + 0.14, ghostT = typeT + first.length * 0.026 + 0.06, acceptT = S + 0.62, run = S + 0.88;
+      layer(ctx, `<div class="zi-a zi-file" style="${pos(ex0 + 22, ey0 + 18)}">${esc(cp.file)}</div>`, tin, fold);
+      layer(ctx, `<div class="zi-a zi-ai" style="${pos(ex0 + W - 22, ey0 + 14)}">✦ AI</div>`, tin, fold);
+      layer(ctx, `<div class="zi-a zi-rule zi-rule--dark" style="${pos(ex0, ey0 + 46)};width:${W}px"></div>`, tin, fold);
       const hl = s => esc(s).replace(/(\w+)=/g, '<i class="zi-at">$1</i><i class="zi-pu">=</i>').replace(/(&quot;[^&]*&quot;)/g, '<i class="zi-st">$1</i>').replace(/(\/&gt;|&lt;)/g, '<i class="zi-pu">$1</i>');
-      const typed = layer(ctx, `<div class="zi-a zi-code" style="${pos(ex0 + 26, ey0 + 64)}">${[...cp.code[0]].map(c => `<span>${esc(c)}</span>`).join('')}<span class="zi-tabkey">Tab</span></div>`, code, fold);
-      const ghost = layer(ctx, `<div class="zi-a zi-code zi-ghost" style="${pos(ex0 + 26, ey0 + 94)}">${cp.code.slice(1).map(l => `<div>${hl(l)}</div>`).join('')}</div>`, ghostT, fold, { din: 0 });
-      layer(ctx, `<div class="zi-a zi-foot" style="${pos(ex0 + 26, ey0 + 196)}">${esc(L(cp.chip))} <b>${esc(cp.chipValue)}</b></div>`, acceptT, fold, { din: 0.04 });
-      const runKey = layer(ctx, `<div class="zi-a zi-rt zi-runkey" style="${pos(ex0 + 514, ey0 + 188)}">⌘ ↵</div>`, acceptT + 0.1, fold);
+      const typed = layer(ctx, `<div class="zi-a zi-code" style="${pos(tx, ty)}">${first.map(c => `<span>${esc(c)}</span>`).join('')}<span class="zi-tabkey">Tab</span></div>`, S, fold, { din: 0 });
+      const ghost = layer(ctx, `<div class="zi-a zi-code zi-ghost" style="${pos(tx, ty + LH)}">${cp.code.slice(1).map(l => `<div><span>${hl(l)}</span></div>`).join('')}</div>`, ghostT, fold, { din: 0 });
+      const caret = layer(ctx, '<i class="zi-a zi-caret"></i>', typeT, run, { din: 0, dout: 0.04 });
+      const runKey = layer(ctx, `<div class="zi-a zi-rt zi-runkey" style="${pos(ex0 + W - 22, ey0 + H - 42)}">⌘ ↵</div>`, acceptT + 0.08, fold);
       const bar = layer(ctx, `<div class="zi-a zi-compile" style="${pos(ex0, ey0)}"></div>`, run, fold + 0.05, { din: 0 });
+      const chars = [...typed.querySelectorAll('span:not(.zi-tabkey)')], lastLine = [...ghost.querySelectorAll('span')].at(-1);
       TL.updates.push(t => {
-        if (t < code - 0.1 || t > fold + 0.3) return;
-        typed.querySelectorAll('span:not(.zi-tabkey)').forEach((s, k) => { s.style.opacity = clamp((t - typeT - k * 0.026) / 0.05); });
+        if (t < S - 0.1 || t > fold + 0.3) return;
+        let x = 0;
+        chars.forEach((s, k) => { const v = clamp((t - typeT - k * 0.026) / 0.05); s.style.opacity = v; if (v > 0.5) x = s.offsetLeft + s.offsetWidth; });
+        if (t >= acceptT) x = lastLine.offsetWidth;
+        caret.style.left = tx + x + 1 + 'px'; caret.style.top = (t >= acceptT ? ty + LH * (cp.code.length - 1) : ty) + (LH - 20) / 2 + 'px';
+        const typing = t < ghostT + 0.06 || Math.abs(t - acceptT) < 0.12;
+        caret.style.visibility = typing || ((t - typeT) % 0.5) < 0.3 ? '' : 'hidden';
         const tab = typed.querySelector('.zi-tabkey');
         tab.style.opacity = clamp((t - ghostT) / 0.08) * (1 - clamp((t - acceptT - 0.08) / 0.1));
-        tab.style.transform = `scale(${1 - 0.12 * (step(t - acceptT + 0.03, SP.press) - step(t - acceptT - 0.06, SP.fast))})`;
+        tab.style.transform = `scale(${pressScale(t, acceptT)})`;
         ghost.classList.toggle('zi-ghost', t < acceptT);
-        runKey.style.transform = `translate(-100%,0) scale(${1 - 0.12 * (step(t - run + 0.03, SP.press) - step(t - run - 0.06, SP.fast))})`;
-        bar.style.width = (540 * sweepEase(clamp((t - run) / 0.16))) + 'px';
+        runKey.style.transform = `translate(-100%,0) scale(${pressScale(t, run)})`;
+        bar.style.width = (W * sweepEase(clamp((t - run) / 0.16))) + 'px';
       });
-      TL.cursor.push({ t0: S + 0.08, t1: click - 0.08, to: ['w', (slots[2][0] + slots[2][1]) / 2 + 8, C[1] + 8] });
-      TL.cursor.push({ t0: click + 0.3, t1: ring + 0.5, to: ['s', 0.82, 0.86] });
-      TL.press.push([click - 0.04, click + 0.06]);
-      // Whip between chapters: breathe out to hold both the folding card and the flying knob, then in on the tabs.
-      if (prev) {
-        const lo = Math.min(prev.C[0] - 240, C[0] - TW / 2), hi = Math.max(prev.C[0] + 240, C[0] + TW / 2);
-        camKey(ctx.arrive + 0.02, (lo + hi) / 2, (prev.C[1] + C[1]) / 2, hi - lo + 60, 320, SP.fly);
-      }
-      camKey(ctx.arrive + 0.3, C[0], C[1], TW + 120, 260, SP.fly);
-      camKey(ring, C[0], C[1], 340, 400);
-      camKey(code, C[0], C[1], 620, 360);
-      takeaway(ctx, fold + SWAP);
-      TL.cues.push([S, 'sweep', 0.6], [tabsAt, 'bloom', 0.6], [click - 0.04, 'click', 0.6], [click, 'tick', 0.8], [ring, 'pop', 0.6], [a1, 'sweep', 0.5],
-        ...[...cp.code[0]].map((c, k) => [typeT + k * 0.026, 'key', 0.45]), [acceptT, 'key', 0.8], [run, 'enter', 0.9], [fold, 'pop', 0.6]);
-      return { swap: fold + SWAP, leave: run };
+      TL.cues.push([S, 'bloom', 0.6], ...chars.map((_, k) => [typeT + k * 0.026, 'key', 0.45]), [acceptT, 'key', 0.8], [run, 'enter', 0.9], [fold, 'pop', 0.55]);
+      return { swap: fold + SWAP, leave: fold, num: run + 0.06 };
+    },
+
+    /* AI: the agent plans, acts and checks by itself. */
+    agent(ctx) {
+      const { S, C, ch } = ctx, cp = ch.copy, PT = M.portrait;
+      const W = PT ? 300 : 340, H = PT ? 196 : 206, x0 = C[0] - W / 2, y0 = C[1] - H / 2, tin = S + 0.1;
+      const fold = artifact(ctx, W, H, 18, CODE);
+      const steps = cp.steps.map(L), st = k => S + 0.2 + k * 0.18, done = k => st(k) + 0.16, end = done(steps.length - 1);
+      layer(ctx, `<div class="zi-a zi-l zi-ag-title" style="${pos(x0 + 22, y0 + 26)}"><i>✦</i> ${esc(cp.title)}</div>`, tin, fold);
+      layer(ctx, `<div class="zi-a zi-rule zi-rule--dark" style="${pos(x0, y0 + 52)};width:${W}px"></div>`, tin, fold);
+      const bar = layer(ctx, `<i class="zi-a zi-compile" style="${pos(x0, y0 + 51)}"></i>`, tin, fold, { din: 0 });
+      const rows = steps.map((s, k) => layer(ctx, `<div class="zi-a zi-l zi-ag-row" style="${pos(x0 + 22, y0 + 88 + k * 38)}"><svg class="zi-ag-dot" viewBox="0 0 20 20" width="20" height="20"><circle class="zi-ag-ring" cx="10" cy="10" r="8.5"/><circle class="zi-ag-spin" cx="10" cy="10" r="8.5" pathLength="100"/><circle class="zi-ag-fill" cx="10" cy="10" r="10"/><path class="zi-ag-chk" pathLength="1" d="M6 10.4l2.7 2.7L14.2 7.4"/></svg><span>${esc(s)}</span></div>`, tin + 0.04 * k, fold));
+      TL.updates.push(t => {
+        if (t < S - 0.1 || t > fold + 0.3) return;
+        rows.forEach((r, k) => {
+          r.classList.toggle('is-on', t >= st(k));
+          const spin = r.querySelector('.zi-ag-spin');
+          spin.style.opacity = t >= st(k) && t < done(k) + 0.06 ? 1 : 0;
+          spin.style.transform = `rotate(${(((t - st(k)) * 900) % 360).toFixed(1)}deg)`;
+          r.querySelector('.zi-ag-fill').style.transform = `scale(${clamp(step(t - done(k), SP.pop), 0, 1.15).toFixed(3)})`;
+          r.querySelector('.zi-ag-chk').style.strokeDashoffset = (1 - sweepEase(clamp((t - done(k) - 0.04) / 0.16))).toFixed(4);
+        });
+        bar.style.width = (W * sweepEase(clamp((t - st(0)) / (end - st(0))))) + 'px';
+      });
+      TL.cues.push([S, 'bloom', 0.6], ...steps.map((_, k) => [done(k), 'tick', 0.6 + 0.08 * k]), [end + 0.04, 'chime', 0.7], [fold, 'pop', 0.55]);
+      return { swap: fold + SWAP, leave: fold, num: end + 0.06 };
+    },
+
+    /* Research: the notification that the paper got in. */
+    paper(ctx) {
+      const { S, C, ch } = ctx, cp = ch.copy, PT = M.portrait;
+      const W = PT ? 300 : 400, H = PT ? 80 : 88, x0 = C[0] - W / 2, acc = S + 0.55, tx = PT ? 96 : 116, tin = S + 0.08;
+      const fold = artifact(ctx, W, H, H / 2, SURF);
+      layer(ctx, `<div class="zi-a zi-l" style="${pos(x0 + (PT ? 24 : 30), C[1])}">${logoImg(cp.mark, PT ? 54 : 64, 'zi-logo--mono')}</div>`, tin, fold, { din: 0.06 });
+      const title = layer(ctx, `<div class="zi-a zi-toastt" style="${pos(x0 + tx, C[1] - 20)}">${esc(L(cp.title))}<svg class="zi-okay" viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="10"/><path pathLength="1" d="M5.6 10.4l2.9 2.9 5.9-6"/></svg></div>`, tin, fold, { din: 0.06 });
+      layer(ctx, `<div class="zi-a zi-toasts" style="${pos(x0 + tx, C[1] + 7)}">${esc(L(cp.sub))}</div>`, tin, fold, { din: 0.1 });
+      const ok = title.querySelector('svg');
+      TL.updates.push(t => {
+        if (t < S - 0.1 || t > fold + 0.3) return;
+        ok.style.transform = `scale(${clamp(step(t - acc, SP.pop), 0, 1.2).toFixed(3)})`;
+        ok.querySelector('path').style.strokeDashoffset = (1 - sweepEase(clamp((t - acc - 0.05) / 0.22))).toFixed(4);
+      });
+      TL.cues.push([S, 'bloom', 0.6], [acc, 'chime', 1], [acc + 0.02, 'ding', 0.5], [fold, 'pop', 0.55]);
+      return { swap: fold + SWAP, leave: fold, num: acc + 0.04 };
+    },
+
+    /* Product: every line owned at once, by name. Two groups arrive as two beats (user products, then the platform
+       checkouts), so there are two things to take in, not seven; then the line the number comes from turns blue. */
+    lines(ctx) {
+      const { S, C, ch } = ctx, cp = ch.copy, PT = M.portrait, focus = L(cp.focus);
+      const W = PT ? 324 : 480, pad = PT ? 18 : 26, tin = S + 0.08, fold = ctx.E - 0.16;
+      const html = `<div class="zi-a zi-lines" style="width:${W - 2 * pad}px">${cp.groups.map(g => `<div class="zi-ln-g"><div class="zi-ln-k">${esc(L(g.label))}</div><div class="zi-ln-row">${g.items.map(it => `<span class="zi-ln-c${L(it) === focus ? ' zi-ln-c--focus' : ''}">${esc(L(it))}</span>`).join('')}</div></div>`).join('')}</div>`;
+      const H = Math.round(measureHtml(html).h + 2 * pad);
+      artifact(ctx, W, H, 22, SURF);
+      const box = layer(ctx, html, tin, fold, { din: 0.06 });
+      box.style.left = C[0] - W / 2 + pad + 'px'; box.style.top = C[1] - H / 2 + pad + 'px';
+      // Each group lands as one beat: its label, then its chips in a quick ripple.
+      const groups = [...box.querySelectorAll('.zi-ln-g')].map(g => ({ k: g.querySelector('.zi-ln-k'), chips: [...g.querySelectorAll('.zi-ln-c')] }));
+      const gT = i => S + 0.3 + i * 0.36, focusT = gT(groups.length - 1) + 0.42;
+      const fc = box.querySelector('.zi-ln-c--focus'), BG = hex('#2e2e33');
+      const rise = (el, v) => { fx(el, v, 6); el.style.translate = `0 ${((1 - v) * 8).toFixed(2)}px`; };
+      TL.updates.push(t => {
+        if (t < S - 0.1 || t > fold + 0.3) return;
+        groups.forEach((g, i) => {
+          rise(g.k, smooth((t - gT(i)) / 0.24));
+          g.chips.forEach((c, j) => rise(c, smooth((t - gT(i) - 0.05 - j * 0.035) / 0.24)));
+        });
+        if (!fc) return;
+        const f = smooth((t - focusT) / 0.14);
+        fc.style.color = rgb([lerp(242, 255, f), lerp(242, 255, f), lerp(242, 255, f)]);
+        fc.style.background = rgb(BG.map((a, i) => lerp(a, ACC[i], f)));
+        fc.style.transform = `scale(${(1 + 0.07 * Math.sin(Math.PI * clamp((t - focusT) / 0.32))).toFixed(4)})`;
+      });
+      TL.cues.push([S, 'bloom', 0.6], ...groups.map((_, i) => [gT(i) + 0.04, 'tick', 0.6 + 0.1 * i]), [focusT, 'chime', 0.9], [fold, 'pop', 0.6]);
+      return { swap: fold + SWAP, leave: fold, num: focusT + 0.08 };
     },
   };
 
@@ -562,13 +645,12 @@
     const line = Q('.zi__line');
     line.querySelectorAll('.zi__tick').forEach(n => n.remove());
     TL.years.forEach((y, i) => add(line, `<div class="zi__tick" style="left:${(i / (TL.years.length - 1)) * 100}%"><i></i><span>${esc(y)}</span></div>`));
-    const show = { caption: false, timeline: false, skipText: false, collect: false, ...data.hud };
+    const show = { caption: false, timeline: false, skipText: false, ...data.hud };
     Q('.zi__cap').hidden = !show.caption;
     Q('.zi__line').hidden = !show.timeline;
     Q('.zi__skiptext').hidden = !show.skipText;
-    TL.collect = show.collect;
     Q('.zi__skiptext').textContent = L(matchMedia('(hover: none)').matches ? data.ui.skipTouch : data.ui.skip);
-    Q('.zi__esc').textContent = L(data.ui.esc);
+    Q('.zi__esc').textContent = L(TOUCH ? data.ui.skipTouch : data.ui.esc);
     Q('.zi__soundtext').textContent = L(data.ui.sound);
     soundBtn.setAttribute('aria-label', L(data.ui.sound));
   }
@@ -593,11 +675,11 @@
   function cursorAt(t, cam) {
     const segs = TL.cursor;
     let k = -1; for (let i = 0; i < segs.length; i++) if (segs[i].t0 <= t) k = i;
-    const home = ['s', 0.92, 1.1];
+    const home = M.portrait ? ['s', 0.5, 1.1] : ['s', 0.3, 1.1];
     if (k < 0) return toScreen(home, cam);
     const seg = segs[k], A = k > 0 ? toScreen(segs[k - 1].to, cam) : toScreen(home, cam), B = toScreen(seg.to, cam);
     if (t >= seg.t1) return B;
-    const u = moveEase((t - seg.t0) / (seg.t1 - seg.t0)), dx = B[0] - A[0], dy = B[1] - A[1], arc = 0.08 * Math.sin(Math.PI * u);
+    const u = moveEase((t - seg.t0) / (seg.t1 - seg.t0)), dx = B[0] - A[0], dy = B[1] - A[1], arc = (seg.arc ?? 0.08) * Math.sin(Math.PI * u);
     return [A[0] + dx * u - dy * arc, A[1] + dy * u + dx * arc];
   }
   const pressAt = t => clamp(TL.press.reduce((v, [a, b]) => v + step(t - a, SP.press) - step(t - b, SP.fast), 0));
@@ -627,6 +709,9 @@
     dots.style.webkitMaskImage = dots.style.maskImage = mask;
     dots.style.opacity = (1 - smooth((t - (F + 0.7)) / 0.35)).toFixed(3);
 
+    // The claim's visibility: tiles behind it recede so the type stays clean.
+    const clv = win(t, 0, TL.F + (TL.fly ? 0.02 : 0.3), { din: 0, dout: 0.2 }), CB = TL.claimBox;
+    claimEl.style.top = TL.claimY.at(t).toFixed(2) + 'px';
     // Tiles: bloom as circles, fuse into the graphic in the finale.
     const cards = [];
     TL.actors.forEach(A => { const v = A.vis.find(([a, b]) => t >= a && t < b); if (v) cards.push({ key: v[2], x: A.x.at(t), y: A.y.at(t), w: Math.max(0, A.w.at(t)), h: Math.max(0, A.h.at(t)) }); });
@@ -639,7 +724,8 @@
       }
       r += 42 * step(t - TL.fuse, SP.fuse);
       tl.clip.setAttribute('r', Math.max(0, r).toFixed(2));
-      const rest = info && !info.bloom ? smooth((t - info.appear - 0.5) / 0.4) * (1 - smooth((t - (TL.F + 0.25)) / 0.35)) : 0;
+      // An earned tile shows itself, then rests quietly so the next beat has the stage.
+      const rest = info && !info.bloom ? smooth((t - info.appear - 0.3) / 0.3) * (1 - smooth((t - (TL.F + 0.25)) / 0.35)) : 0;
       let under = 0;
       for (const c of cards) {
         if (c.key === key) continue;
@@ -650,7 +736,9 @@
       const m = 24;   // start receding a little before the tile touches the edge
       const cut = Math.max(0, sx + rs + m - M.vw, rs + m - sx, sy + rs + m - M.vh, rs + m - sy) / (2 * rs);
       const edge = smooth(cut / 0.08) * (1 - smooth((t - TL.F) / 0.3));
-      const dim = 1 - (1 - 0.8 * rest) * (1 - 0.9 * under) * (1 - 0.88 * edge);
+      const nx = Math.max(0, CB.x0 - sx, sx - CB.x1), ny = Math.max(0, CB.y0 - sy, sy - CB.y1);
+      const near = clv * (1 - smooth((Math.hypot(nx, ny) - rs * 0.7) / 70));
+      const dim = 1 - (1 - 0.92 * rest) * (1 - 0.9 * under) * (1 - 0.88 * edge) * (1 - 0.92 * near);
       tl.veil.setAttribute('opacity', dim.toFixed(3));
       tl.veil.setAttribute('r', dim > 0.001 && r > 0 ? (Math.min(r, 100) + 1.5).toFixed(2) : 0);
       tl.iconEl.style.opacity = iv.toFixed(3);
@@ -667,11 +755,12 @@
       el.style.display = vis ? 'block' : 'none';
       let w = Math.max(0, A.w.at(t)), h = Math.max(0, A.h.at(t)), r = A.r.at(t);
       const x = A.x.at(t), y = A.y.at(t);
-      if (TL.dsDrag?.actor === i) r = dsRadius(t, r);
+      if (TL.dsDrag?.actor === i && t < TL.dsDrag.rel + 1.4) r = dsRadius(t, r);
       const L0 = x - w / 2, T0 = y - h / 2;
       Object.assign(el.style, { left: L0 + 'px', top: T0 + 'px', width: w + 'px', height: h + 'px', borderRadius: Math.min(r, w / 2, h / 2) + 'px', background: rgb(A.col.at(t)) });
       const bright = A.col.at(t).reduce((a, b) => a + b, 0) / 765;
-      el.style.boxShadow = TL.codeWin && t >= TL.codeWin[0] && t < TL.codeWin[1] + 0.2 ? 'inset 0 0 0 1px #303034' : bright > 0.6 ? `0 18px 48px -18px rgba(0,0,0,${(0.55 * bright).toFixed(3)})` : 'none';
+      const edged = A.edge.some(([a, b]) => t >= a && t < b + 0.04);
+      el.style.boxShadow = edged ? 'inset 0 0 0 1px #2e2e32' : bright > 0.6 ? `0 18px 48px -18px rgba(0,0,0,${(0.55 * bright).toFixed(3)})` : 'none';
       actors[i].inner.style.left = -L0 + 'px'; actors[i].inner.style.top = -T0 + 'px';
     });
     for (const ly of TL.layers) {
@@ -679,21 +768,6 @@
       fx(ly.el, v, ly.o.blur ?? 8);
     }
     for (const f of TL.updates) f(t);
-
-    // Knob: toggle knob → tab indicator → the arc's head.
-    const K = TL.knob, kv = K.vis.some(([a, b]) => t >= a && (b == null || t < b));
-    knobEl.style.visibility = kv ? 'visible' : 'hidden';
-    if (kv) {
-      const [l, r, tp, bt] = K.e.map(tr => tr.at(t)), kw = Math.max(0, r - l), kh = Math.max(0, bt - tp);
-      Object.assign(knobEl.style, { left: l + 'px', top: tp + 'px', width: kw + 'px', height: kh + 'px', borderRadius: Math.min(kw, kh) / 2 + 'px', background: rgb(K.col.at(t)) });
-      knobEl.style.opacity = (1 - smooth((t - (K.vis[K.vis.length - 1][1] - 0.12)) / 0.1)).toFixed(3);
-      knobEl.style.boxShadow = K.shadow && t < K.shadow[1] + 0.2 ? '0 1px 3px rgba(0,0,0,.2)' : 'none';
-      const ti = TL.tabInk;
-      if (ti && t >= ti.win[0] - 0.05 && t < ti.win[1]) {
-        const rr = Math.min(kw, kh) / 2;
-        ti.el.style.clipPath = `inset(${tp - ti.y0}px ${ti.x0 + 420 - r}px ${ti.y0 + 72 - bt}px ${l - ti.x0}px round ${rr}px)`;
-      }
-    }
 
     // Design-system chrome: Figma-like selection around the card.
     const selv = TL.selWin ? win(t, TL.selWin[0], TL.selWin[1], { din: 0.02, dout: 0.08 }) : 0;
@@ -714,29 +788,15 @@
     fx(hud, hv, 4); fx(skipEl, win(t, 0.6, F + 0.72, { dout: 0.22 }), 4);
     soundBtn.style.opacity = hv.toFixed(3); soundBtn.style.visibility = hv < 0.01 ? 'hidden' : 'visible';
     capYear(t); capText(t);
-    // Takeaways: pinned under their tile for a moment, then collected into the corner list.
-    for (const c of TL.chips) {
-      if (!TL.collect) {
-        const v = win(t, c.swap - 0.05, c.swap + 0.85, { din: 0.02, dout: 0.2 });
-        fx(c.el, v, 4);
-        if (v > 0) {
-          // Stays with its tile, but slides along the edge rather than leaving the screen.
-          const hw = c.el.offsetWidth / 2 + 16, hh = c.el.offsetHeight / 2;
-          const x = clamp(M.vw / 2 + (c.tile.cx - cam.x) * cam.s, hw, M.vw - hw);
-          const y = clamp(M.vh / 2 + (c.tile.cy + c.dy * 126 - cam.y) * cam.s, hh + 20, M.vh - hh - 84);
-          c.el.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) translate(-50%,-50%)`;
-        }
-        continue;
-      }
-      const v = win(t, c.swap - 0.05, F + 1.08, { din: 0.02, dout: 0.18 });   // stays through the fusion as the summary
-      fx(c.el, v, 4);
-      if (v <= 0) continue;
-      const c0 = camAt(c.swap);   // launch from where the tile was stamped, not where the camera has moved it
-      const sx = M.vw / 2 + (c.tile.cx - c0.x) * c0.s, sy = M.vh / 2 + (c.tile.cy + c.dy * 126 - c0.y) * c0.s;
-      const [ex, ey, ax] = M.portrait ? [20, 92 + c.i * 34, 0] : [M.vw - 32, 26 + c.i * 38, -100];
-      const pin = c.swap > F ? 0.06 : 0.35;   // the last one is stamped in the finale: collect it right away
-      const k = moveEase(clamp((t - c.swap - pin) / 0.45));
-      c.el.style.transform = `translate(${lerp(sx, ex, k).toFixed(2)}px,${lerp(sy, ey, k).toFixed(2)}px) translate(${lerp(-50, ax, k).toFixed(2)}%,${lerp(-50, 0, k).toFixed(2)}%) scale(${lerp(1, 0.88, k).toFixed(3)})`;
+    // The claim rolls between beats and leaves before the landing; a counted number ticks up.
+    clHead(t); clNum(t); clSub(t);
+    fx(clRows[0], clv, 6); fx(clRows[2], clv, 6);
+    if (!TL.fly) fx(clRows[1], clv, 6);
+    else clRows[1].style.visibility = t < TL.fly.t0 ? 'visible' : 'hidden';
+    flyTo(t);
+    if (TL.count) {
+      const v = String(Math.round(lerp(TL.count.from, TL.count.to, sweepEase(clamp((t - TL.count.t) / 0.5)))));
+      claimEl.querySelectorAll('.zi-cl-num i[data-c]').forEach(i => { if (i.textContent !== v) i.textContent = v; });
     }
     let p = 0; const S = TL.starts;
     for (let i = 0; i < S.length - 1; i++) if (t >= S[i]) p = i + clamp((t - S[i]) / (S[i + 1] - S[i]));
@@ -747,13 +807,38 @@
     const bars = soundBtn.querySelectorAll('i'), beatEnv = Math.exp(-((t % BEAT) / 0.14));
     bars.forEach((b, i) => { b.style.height = (soundOn ? 3 + 9 * beatEnv * (0.55 + 0.45 * Math.abs(Math.sin(t * 7.3 + i * 1.9))) : 3) + 'px'; });
 
-    const cs = cursorAt(t, cam), cv = clamp((t - (TL.cursorIn ?? 1.8)) / 0.2) * (1 - clamp((t - (F + 0.3)) / 0.25));
+    const cs = cursorAt(t, cam), cv = TL.cursorVis.reduce((v, [a, b]) => Math.max(v, clamp((t - a) / 0.2) * (1 - clamp((t - b) / 0.2))), 0);
     cursorEl.style.opacity = cv.toFixed(3);
-    cursorEl.style.transform = `translate(${(cs[0] - 6.4).toFixed(2)}px,${(cs[1] - 3.7).toFixed(2)}px) scale(${(1 - 0.14 * pressAt(t)).toFixed(4)})`;
+    cursorEl.style.transform = `translate(${(cs[0] - TIP[0]).toFixed(2)}px,${(cs[1] - TIP[1]).toFixed(2)}px) scale(${(1 - (TOUCH ? 0.3 : 0.14) * pressAt(t)).toFixed(4)})`;
     TL.cam.now = cam;
 
     // After the swap the real hero card is on screen; bring its content in.
     heroReveal(t);
+  }
+
+  /* The hand-over: the number moves with the camera's pull-back (same spring, same start), shrinking and turning
+     the line's blue; halfway it dissolves into the phrase, which shares its place and scale, so it is one object
+     changing its words. The phrase then settles to the line's size with the landing. The page's own phrase stays
+     transparent under it until the last frame. */
+  function flyTo(t) {
+    const FL = TL.fly;
+    if (!FL) { flyEl.style.visibility = 'hidden'; return; }
+    const on = t >= FL.t0 && t < TL.END;
+    flyEl.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) return;
+    const p = clamp(step(t - FL.t0, SP.cam));
+    const ax = lerp(FL.from[0], FL.to[0], p), ay = lerp(FL.from[1], FL.to[1], p);
+    const sn = Math.exp(Math.log(FL.sEnd) * p), settle = Math.exp(Math.log(FL.big) * (1 - land(t - TL.land)));
+    const nv = 1 - smooth((p - 0.28) / 0.34), wv = smooth((p - 0.42) / 0.34);
+    flyNum.style.transform = `translate(${(ax - FL.from[0]).toFixed(2)}px,${(ay - FL.from[1]).toFixed(2)}px) scale(${sn.toFixed(5)})`;
+    flyNum.style.color = rgb(WHITE.map((c, i) => lerp(c, ACC2[i], smooth(p / 0.5))));
+    flyNum.style.opacity = nv.toFixed(3);
+    flyNum.style.filter = nv > 0.01 && nv < 0.99 ? `blur(${((1 - nv) * 5).toFixed(2)}px)` : 'none';
+    // The phrase matches the number's size as it fades in, but never runs past the screen's edges (narrow phones).
+    const k = Math.min(sn / FL.sEnd * settle, Math.max(1, 2 * Math.min(ax - 12, M.vw - 12 - ax) / FL.rect.width));
+    flyWord.style.opacity = wv.toFixed(3);
+    flyWord.style.transform = Math.abs(k - 1) > 5e-4 || p < 0.9995 ? `translate(${(ax - FL.to[0]).toFixed(2)}px,${(ay - FL.to[1]).toFixed(2)}px) scale(${k.toFixed(5)})` : 'none';
+    flyWord.style.filter = wv > 0.01 && wv < 0.99 ? `blur(${((1 - wv) * 5).toFixed(2)}px)` : 'none';
   }
 
   /* Radius handle: direct manipulation while held, springs to the token on release. */
@@ -776,7 +861,8 @@
       el.style.translate = `0 ${((1 - v) * dy).toFixed(2)}px`;
     };
     set(heroH1, win(t, F + 1.5, null, { din: 0 }), 18);
-    set(heroLede, win(t, F + 1.62, null, { din: 0 }));
+    set(heroLede, win(t, F + (TL.fly ? 1.52 : 1.62), null, { din: 0 }), TL.fly ? 0 : 14);
+    if (TL.fly) TL.fly.span.style.opacity = t >= TL.END ? '' : '0';
     // The three credentials follow the lede, one after another, a smaller rise than the lines above them.
     if (heroCreds) heroCreds.style.opacity = t < F + 1.66 ? 0 : 1;
     heroCredItems.forEach((el, i) => set(el, win(t, F + 1.66 + i * 0.07, null, { din: 0 }), 10));
@@ -794,21 +880,22 @@
     }
   }
   function clearHero() {
-    for (const el of [heroH1, heroLede, heroCreds, ...heroCredItems, heroBtnWrap, heroBtn, heroBtn.querySelector('.roll')]) {
+    for (const el of [heroH1, heroLede, heroCreds, ...heroCredItems, heroBtnWrap, heroBtn, heroBtn.querySelector('.roll'), TL?.fly?.span]) {
       if (!el) continue;
       for (const p of ['opacity', 'filter', 'translate', 'clipPath', 'background']) el.style[p] = '';
     }
   }
 
   /* ---------- driver ---------- */
-  let playing = false, raf = 0, t = 0, rate = 1, warping = false, last = 0, soundOn = false;
+  let playing = false, raf = 0, t = 0, rate = 1, warping = false, last = 0, soundOn = false, logosIn = false;
+  const HOLD = BEAT - 0.08;   // just before the first badge shows its logo
   const audio = { ctx: null, buf: null, src: null, loading: null };
 
   async function startAudio() {
     try {
       audio.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
       await audio.ctx.resume();
-      audio.loading ||= fetch('assets/audio/intro.mp3?v=26d972a3e3').then(r => r.arrayBuffer()).then(b => audio.ctx.decodeAudioData(b));
+      audio.loading ||= fetch('assets/audio/intro.mp3?v=edba57d139').then(r => r.arrayBuffer()).then(b => audio.ctx.decodeAudioData(b));
       audio.buf = await audio.loading;
       if (!soundOn || !playing) return;
       audio.src = audio.ctx.createBufferSource();
@@ -844,6 +931,7 @@
       if (audio.src) audio.src.playbackRate.value = rate;
     }
     t += dt * rate;
+    if (!logosIn) t = Math.min(t, HOLD);
     seek(Math.min(t, TL.END));
     if (t >= TL.END) return finish();
     raf = requestAnimationFrame(frame);
@@ -855,7 +943,7 @@
     e.preventDefault(); warp();
   };
   const onWheel = e => { if (playing) { e.preventDefault(); warp(); } };
-  const onDown = () => warp();
+  const onDown = () => { if (warping) enterNow(); else warp(); };
   const onResize = () => { if (playing) { build(); } };
   function finish() {
     playing = false; cancelAnimationFrame(raf);
@@ -873,8 +961,12 @@
     document.body.appendChild(overlay);
     overlay.classList.remove('zi--leave');
     if (!tiles.size) await loadTiles();
-    const srcs = data.chapters.flatMap(c => [c.logo?.src, c.copy?.brand, c.copy?.mark]).filter(Boolean);
-    await Promise.all(srcs.map(src => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); }));
+    const srcs = data.chapters.flatMap(c => [...(c.copy?.logos ?? []).map(l => l.src), c.copy?.mark]).filter(Boolean);
+    const logos = Promise.all(srcs.map(src => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); }));
+    logosIn = false;
+    Promise.race([logos, new Promise(r => setTimeout(r, 2500))]).then(() => { logosIn = true; });
+    if (SEEK) await logos;
+    // The hero card's size depends on its type: measure once the fonts are in.
     await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1200))]);
     scrollTo(0, 0);
     build();
