@@ -1,0 +1,24 @@
+/* Side Projects (home + All Projects) and the All Projects group labels.
+   Served as /assets/zds/side-projects.css on the two launcher pages. Site tokens and site breakpoints only. */
+
+/* Home: Side Projects is a plain .sec (the site's own 160/96, 112/72, 72/56 rhythm); only the anchor offset is added. */
+#side-projects.sec--side { scroll-margin-top: 100px; }
+
+/* All Projects: group labels sit right above their grids. */
+.ap-group { margin: 0 0 24px; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--ink); }
+/* Side Projects follows Featured Work in the same section: a section's break above it, scrolled to under the pinned nav. */
+#side-projects.ap-side { margin-top: 48px; scroll-margin-top: 100px; }
+/* All Projects' body is white but ends on the grey Design System section: the footer sits on that grey too. */
+.page-all-projects .footer { background: var(--bg); }
+
+/* Robot Lab card: one cover per language, picked like the site's dual spans. */
+.card__media .lab-cover--zh { display: none; }
+html[data-locale="zh"] .card__media .lab-cover--en { display: none; }
+html[data-locale="zh"] .card__media .lab-cover--zh { display: block; }
+
+/* Lock badge: a small pill on the card image, the gate's lock in site tokens. */
+
+@media (max-width: 809.98px) {
+  #side-projects.ap-side { margin-top: 32px; }
+  .ap-group { margin-bottom: 16px; font-size: 20px; line-height: 28px; }
+}

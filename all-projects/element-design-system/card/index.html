@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<!--
+  The Element Design System card's cover, as a live scene: 532 × 322 (the card's cover), scaled to whatever frame holds
+  it. It is the card's live cover (ProjectCard `scene`, content/projects.tsx): shipped as written to
+  /all-projects/element-design-system/card/ (paths.ts PUBLIC_SCENES), laid over the card's still and given its address
+  when the card nears the screen; never with reduced motion, where the still stays.
+
+  An exploded view of a product built with the system, drawn the way the Zijie Design System section draws its
+  specimen in Explode (apps/portfolio/section/CheckoutStage.tsx, home-section.css): rounded slabs seen from above,
+  the floor ruled, each layer named by a pill hanging off its corner on a leader, the chosen layer lifted and outlined.
+    04 Product     the MyJCI dashboard
+    03 Patterns    the log-in pattern: username, password, single sign-on
+    02 Components  buttons, notifications, form, tabs, date picker, dialogs
+    01 Tokens      Element's colours, type and spacing, on the ruled floor
+  Every picture is the original: the dashboard and the lockup are the cover's Figma exports (2022–2025 ZIJIE ZHOU
+  RESUME, frame JCI_Cover) turned back flat; the components and the log-in steps are cut from the case study's own
+  sheets (eds-overview.png, eds-auth-*.png); ../flatten.mjs made them. The tokens are Element's values.
+
+  Left alone it plays a loop (LOOP): the stack sits closed, opens, the layers are named, each is lifted in turn from the
+  floor up (the ones above it fade back so it shows whole), and it closes. With a pointer on the card it answers the
+  way the section does: the stack opens and holds, and pointing at a layer or its pill lifts that layer; the loop takes
+  up again where it was when the pointer leaves, and it waits while the card is off screen. The card stays a link: the
+  page passes the pointer in (card-scene:pointer / card-scene:leave messages, packages/ui Card/scene.ts); the scene
+  never takes a click.
+  seek(t) draws the loop alone, a pure function of time; with reduced motion the scene holds the open stack (STILL).
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Element card film</title>
+<style>
+  @font-face { font-family: 'Noto Sans'; src: url(assets/noto-sans.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: 'Inter'; src: url(assets/inter.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #fff; }
+  #frame { position: relative; width: 532px; height: 322px; overflow: hidden; transform-origin: 0 0; opacity: 0;
+    font-family: 'Noto Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: #fff; }
+  #frame.ready { opacity: 1; transition: opacity 300ms ease-out; }
+  .abs { position: absolute; left: 0; top: 0; }
+
+  /* A slab: one layer, drawn flat, laid on the floor by its transform. Its lip and shadow are on the layer (filter). */
+  .layer { position: absolute; inset: 0; }
+  .plate { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 14px; overflow: hidden; }
+  .plate img { position: absolute; display: block; }
+  .content { position: absolute; inset: 0; }
+  .ring { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+
+  #product .plate img { left: 6px; top: 6px; width: 260px; height: 131px; object-fit: cover; object-position: top; border-radius: 8px; }
+  .flow { position: absolute; height: 1px; background: #152ea9; opacity: .55; }
+  .flow::after { content: ''; position: absolute; right: -1px; top: -2px; border: 2.5px solid transparent; border-left: 3.5px solid #152ea9; border-right: 0; }
+  .patterns-title { position: absolute; left: 11px; top: 10px; font-size: 8px; font-weight: 600; color: #212121; letter-spacing: .01em; }
+  .patterns-sub { position: absolute; left: 11px; top: 21px; font-size: 6px; color: #6b6d70; }
+
+  /* Tokens: the floor, as the section's canvas (ruled every 12), with Element's tokens where the open stack shows it. */
+  #tokens .plate { border-radius: 20px; background-color: #efeef2;
+    background-image: linear-gradient(#e3e2e7 0.6px, transparent 0.6px), linear-gradient(90deg, #e3e2e7 0.6px, transparent 0.6px);
+    background-size: 12px 12px; background-position: 6px 6px; box-shadow: inset 0 0 0 0.8px #e2e1e6; }
+  .aa { position: absolute; left: 16px; top: 96px; font-size: 40px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: #1a1a1a; }
+  .scale { position: absolute; left: 70px; top: 101px; display: grid; gap: 3px; color: #4a4c4e; line-height: 1; }
+  .scale span:nth-child(1) { font-size: 9px; font-weight: 600; color: #1a1a1a; }
+  .scale span:nth-child(2) { font-size: 7.5px; font-weight: 500; }
+  .scale span:nth-child(3) { font-size: 6px; }
+  .scale span:nth-child(4) { font-size: 5px; color: #6b6d70; }
+  .swatches { position: absolute; left: 136px; right: 12px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3.5px; }
+  .swatches i { display: block; aspect-ratio: 1; border-radius: 3px; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 8%); }
+  .ramp { position: absolute; left: 136px; right: 12px; top: 128px; height: 4px; border-radius: 2px;
+    background: linear-gradient(90deg, #04087b 0%, #152ea9 15%, #1a4fc5 29%, #1f7fe1 41%, #2ba8e6 51%, #34e2f8 61%, #3ce8ce 71%, #61ed83 85%, #6cea42 100%); }
+  .space { position: absolute; left: 136px; top: 136px; display: flex; align-items: flex-end; gap: 4px; height: 16px; }
+  .space i { display: block; border: 0.6px solid #8b8d92; border-radius: 1.5px; }
+
+  /* The pills: the section's layer tags, scaled to the card. A dot on the layer's corner, a hairline, the pill. */
+  .tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; height: 20px; margin-top: -10px;
+    padding: 0 8px 0 3px; border-radius: 999px; background: #fff; white-space: nowrap;
+    box-shadow: 0 1px 2px rgb(26 26 26 / 6%), 0 4px 12px rgb(26 26 26 / 4%);
+    font: 600 9px/14px Inter, system-ui, sans-serif; color: #1a1a1a; }
+  .tag b { display: grid; place-items: center; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 999px;
+    background: #f5f4f6; color: #66666e; font-size: 7.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .leader { position: absolute; left: 0; top: 0; height: 0; border-top: 0.75px solid #66666e; transform-origin: 0 50%; }
+  .dot { position: absolute; left: 0; top: 0; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff; }
+
+  #lockup { width: 126px; }
+  #jci { width: 46px; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div class="layer" id="tokens"><div class="plate"><div class="content">
+    <div class="aa">Aa</div>
+    <div class="scale"><span>Display</span><span>Heading</span><span>Body text</span><span>Caption</span></div>
+    <div class="swatches" id="brand" style="top: 96px"></div>
+    <div class="swatches" id="semantic" style="top: 111px"></div>
+    <div class="ramp"></div>
+    <div class="space"></div>
+    </div>
+    <div class="ring"></div>
+  </div></div>
+  <div class="layer" id="components"><div class="plate"><div class="content">
+    <img src="assets/c-form.webp" alt="">
+    <img src="assets/c-tabs.webp" alt="">
+    <img src="assets/c-datepicker.webp" alt="">
+    <img src="assets/c-dialogs.webp" alt="">
+    <img src="assets/c-buttons.webp" alt="">
+    <img src="assets/c-notify-light.webp" alt="">
+    <img src="assets/c-notify-dark.webp" alt="">
+    </div>
+    <div class="ring"></div>
+  </div></div>
+  <div class="layer" id="patterns"><div class="plate"><div class="content">
+    <div class="patterns-title">Log in</div>
+    <div class="patterns-sub">Username · Password · Single sign-on</div>
+    <img src="assets/p-login-user.webp" alt="">
+    <img src="assets/p-login-password.webp" alt="">
+    <img src="assets/p-login-sso.webp" alt="">
+    <div class="flow"></div>
+    <div class="flow"></div>
+    </div>
+    <div class="ring"></div>
+  </div></div>
+  <div class="layer" id="product"><div class="plate"><div class="content">
+    <img src="assets/flat-dashboard.webp" alt="">
+    </div>
+    <div class="ring"></div>
+  </div></div>
+  <div id="tags"></div>
+  <img class="abs" id="lockup" src="assets/flat-lockup.webp" alt="">
+  <img class="abs" id="jci" src="assets/jci.png" alt="">
+</div>
+
+<script>
+/* ---------- Curves ---------- */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t, dx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || !d) break; t -= e / d; }
+    return sy(Math.min(1, Math.max(0, t)));
+  };
+}
+const easeOut = bezier(0.16, 1, 0.3, 1);
+const easeInOut = bezier(0.65, 0, 0.35, 1);
+const lift = bezier(0.3, 1.18, 0.4, 1);            // opening: a touch past, then settles
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const run = (t, at, dur, curve = easeOut) => curve(clamp((t - at) / dur));
+const mix = (a, b, k) => a + (b - a) * k;
+const $ = id => document.getElementById(id);
+
+/* ---------- The floor: a slab turned 30° and seen from 33° above (an orthographic view) ---------- */
+const PW = 272, PH = 143;
+const K = 0.55, C = Math.cos(Math.PI / 6), S = Math.sin(Math.PI / 6);
+const M = [C, -K * S, S, K * C];                       // slab (u, v) → screen: x = C·u + S·v, y = −K·S·u + K·C·v
+const project = (u, v) => [M[0] * u + M[2] * v, M[1] * u + M[3] * v];
+const unproject = (x, y) => { const det = M[0] * M[3] - M[1] * M[2]; return [(M[3] * x - M[2] * y) / det, (-M[1] * x + M[0] * y) / det]; };
+const TOP = project(PW, 0)[1], BOTTOM = project(0, PH)[1];
+const GAP = 44;                                       // the open stack: slab to slab
+const X0 = 55;                                         // each slab's back-left corner, (0, 0), open
+const SHIFT = 57;                                      // closed, the stack sits in the middle; it moves over as it opens
+const MID = (322 - (BOTTOM - TOP) - 3 * GAP) / 2 - TOP + 1.5 * GAP; // the closed stack, centred
+const LIFT = 9;                                        // the chosen layer rises (the section's --zds-lift, at card scale)
+const BLUE = '#6488ff', BLUE_ACTION = '#4b6bf3', CAPTION = '#66666e';
+
+/* ---------- The slabs' contents ---------- */
+const place = (img, x, y, w, h) => Object.assign(img.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+const row = (imgs, ratios, x, y, w, h) => {
+  // Fit a row of pictures to height h, spread across width w.
+  const widths = ratios.map(r => r * h), spare = (w - widths.reduce((a, b) => a + b, 0)) / (imgs.length - 1);
+  let at = x;
+  imgs.forEach((img, i) => { place(img, at, y, widths[i], h); at += widths[i] + spare; });
+};
+{
+  const [form, tabs, picker, dialogs, buttons, light, dark] = $('components').querySelectorAll('img');
+  row([buttons, light, dark], [480 / 229, 260 / 244, 260 / 215], 9, 78, 254, 56);
+  row([form, tabs, picker, dialogs], [220 / 272, 240 / 276, 200 / 311, 260 / 246], 10, 9, 252, 64);
+
+  // The log-in pattern: its three steps side by side, standing on one line, an arrow from each to the next.
+  const steps = [...$('patterns').querySelectorAll('img')], ratios = [460 / 320, 417 / 320, 275 / 320];
+  const w = 68, gap = (PW - 20 - 3 * w) / 2, base = PH - 10;
+  steps.forEach((img, i) => place(img, 10 + i * (w + gap), base - w * ratios[i], w, w * ratios[i]));
+  [...$('patterns').querySelectorAll('.flow')].forEach((arrow, i) => {
+    Object.assign(arrow.style, { left: `${10 + (i + 1) * w + i * gap + 5}px`, top: `${base - 30}px`, width: `${gap - 10}px` });
+  });
+  for (const img of [...steps, ...$('components').querySelectorAll('img')]) {
+    img.style.borderRadius = '2px';
+    img.style.boxShadow = '0 1px 3px rgb(26 26 26 / 10%)';
+  }
+}
+{
+  // The brand: the stops of Element's gradient bar. Then the semantic colours and the neutrals.
+  const brand = ['#000172', '#0e1f96', '#152ea9', '#1a4fc5', '#1f7fe1', '#2ba8e6', '#34e2f8', '#3ce8ce', '#61ed83', '#6cea42'];
+  const semantic = ['#d12a2a', '#0b962e', '#02abff', '#e5cb02', '#212121', '#4a4c4e', '#6b6d70', '#b8bcc4', '#e4e5e7', '#ffffff'];
+  $('brand').innerHTML = brand.map(c => `<i style="background:${c}"></i>`).join('');
+  $('semantic').innerHTML = semantic.map(c => `<i style="background:${c}"></i>`).join('');
+  document.querySelector('.space').innerHTML = [4, 8, 12, 16, 24, 32].map(s => `<i style="width:${s * 0.5}px;height:${s * 0.5}px"></i>`).join('');
+}
+
+/* ---------- The layers, bottom up: each slab's rectangle on the floor (u, v, w, h) ---------- */
+const LAYERS = [
+  { id: 'tokens', name: 'Tokens', rect: [-10, -10, PW + 20, PH + 20], lip: '#e4e3e8', shade: 0.05 },
+  { id: 'components', name: 'Components', rect: [0, 0, PW, PH], bg: '#ffffff', lip: '#dddce2', shade: 0.09 },
+  { id: 'patterns', name: 'Patterns', rect: [0, 0, PW, PH], bg: '#f2f2f4', lip: '#dddce2', shade: 0.09 },
+  { id: 'product', name: 'Product', rect: [0, 0, PW, PH], bg: '#ffffff', lip: '#dddce2', shade: 0.09 },
+];
+for (const [i, layer] of LAYERS.entries()) {
+  layer.el = $(layer.id);
+  layer.plate = layer.el.querySelector('.plate');
+  layer.ringEl = layer.el.querySelector('.ring');
+  layer.content = layer.el.querySelector('.content');
+  const [u, v, w, h] = layer.rect;
+  Object.assign(layer.plate.style, { width: `${w}px`, height: `${h}px` });
+  layer.offset = project(u, v);                         // the slab's own corner, from the stack's origin
+  layer.anchor = project(u + w, v + h);                 // its front-right corner: where its pill hangs
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.innerHTML = `<b>0${i + 1}</b><span>${layer.name}</span>`;
+  const leader = document.createElement('div');
+  leader.className = 'leader';
+  const dot = document.createElement('div');
+  dot.className = 'dot';
+  $('tags').append(leader, dot, tag);
+  Object.assign(layer, { tag, leader, dot, chip: tag.firstChild, at: [0, 0] });
+}
+// The marks keep to the card's right edge, 20 px in, as far in as the lockup sits from the top.
+const EDGE = 20;
+$('lockup').style.transform = `translate(${532 - EDGE - 126}px, ${EDGE}px)`;
+$('jci').style.transform = `translate(${532 - EDGE - 46}px, ${322 - EDGE - 46 * 110 / 250}px)`;
+
+/* ---------- The loop ---------- */
+const LOOP = 14;
+const T = { open: 0.8, opening: 1.5, focus: 2.8, each: 2.0, unnamed: 10.9, close: 11.1, closing: 1.4 };
+const STILL = 2.6;                                     // the open stack, every layer named, none chosen
+
+/** The loop's pose at time t: how open, how settled, how named, and how chosen each layer is. */
+function loopPose(t) {
+  t = ((t % LOOP) + LOOP) % LOOP;
+  const closing = 1 - run(t, T.close, T.closing, easeInOut);
+  return {
+    t,
+    open: run(t, T.open, T.opening, lift) * closing,
+    settled: run(t, T.open, T.opening, easeInOut) * closing,  // no overshoot: what slides and fades
+    named: LAYERS.map((_, i) => run(t, T.open + 0.8 + (3 - i) * 0.09, 0.6) * (1 - run(t, T.unnamed, 0.45, easeInOut))),
+    chosen: LAYERS.map((_, i) => { const at = T.focus + i * T.each; return run(t, at, 0.4, easeInOut) * (1 - run(t, at + T.each - 0.4, 0.4, easeInOut)); }),
+  };
+}
+
+/** Draw a pose. */
+function draw(pose) {
+  const { t, open, settled, named, chosen } = pose;
+  const float = 2 * Math.sin(2 * Math.PI * t / LOOP);
+  LAYERS.forEach((layer, i) => {
+    // Closed, the slabs sit 3 px apart, so the product's edge shows its layers as strata. Open, GAP apart.
+    const closed = (3 - i) * 3 - 4.5, opened = (1.5 - i) * GAP;
+    const bob = 1.4 * settled * Math.sin(4 * Math.PI * t / LOOP + i * 1.1);
+    const x = X0 + SHIFT * (1 - settled);
+    const y = MID + mix(closed, opened, open) + float + bob - LIFT * chosen[i];
+    layer.at = [x, y];
+    layer.plate.style.transform = `translate(${(x + layer.offset[0]).toFixed(2)}px, ${(y + layer.offset[1]).toFixed(2)}px) matrix(${M.join(', ')}, 0, 0)`;
+    // The ones above a chosen layer turn to glass, an outline and a trace of their content, so it shows whole.
+    const glass = Math.max(0, ...chosen.slice(0, i));
+    if (layer.bg) layer.plate.style.backgroundColor = `color-mix(in srgb, ${layer.bg} ${(100 * (1 - 0.94 * glass)).toFixed(1)}%, transparent)`;
+    layer.content.style.opacity = (1 - 0.9 * glass).toFixed(3);
+    const solid = 1 - glass, shade = (i === 0 ? layer.shade : layer.shade * settled) * solid;
+    layer.el.style.filter = solid < 0.01 ? 'none'
+      : `drop-shadow(0 2px 0 color-mix(in srgb, ${layer.lip} ${(100 * solid).toFixed(1)}%, transparent)) drop-shadow(0 ${12 + 6 * chosen[i]}px ${16 + 6 * chosen[i]}px rgb(26 26 26 / ${(shade + 0.04 * chosen[i]).toFixed(3)}))`;
+    // On the white ground a white slab keeps its edge by a hairline (the section's line colour); glass, a darker one.
+    const edge = i === 0 ? 0 : 0.14 + 0.36 * glass;
+    layer.ringEl.style.boxShadow = `inset 0 0 0 ${(1.5 * chosen[i]).toFixed(2)}px ${BLUE}, inset 0 0 0 0.7px rgb(102 102 110 / ${edge.toFixed(3)})`;
+
+    // The pill: on the slab's front-right corner, riding with it; in as the slabs part, from the top down.
+    const ax = x + layer.anchor[0], ay = y + layer.anchor[1], shown = named[i];
+    const blue = k => `color-mix(in srgb, ${BLUE} ${(100 * k).toFixed(1)}%, ${CAPTION})`;
+    Object.assign(layer.dot.style, { transform: `translate(${ax.toFixed(2)}px, ${ay.toFixed(2)}px)`, opacity: shown.toFixed(3), boxShadow: `inset 0 0 0 1.1px ${blue(chosen[i])}` });
+    Object.assign(layer.leader.style, { transform: `translate(${(ax + 3).toFixed(2)}px, ${ay.toFixed(2)}px) scaleX(${shown.toFixed(3)})`, width: '14px', borderColor: blue(chosen[i]) });
+    Object.assign(layer.tag.style, {
+      transform: `translate(${(ax + 17 + 6 * (1 - shown)).toFixed(2)}px, ${ay.toFixed(2)}px)`, opacity: shown.toFixed(3),
+      boxShadow: `inset 0 0 0 ${(1.5 * chosen[i]).toFixed(2)}px ${BLUE}, 0 1px 2px rgb(26 26 26 / 6%), 0 4px 12px rgb(26 26 26 / 4%)`,
+    });
+    Object.assign(layer.chip.style, {
+      background: `color-mix(in srgb, ${BLUE_ACTION} ${(100 * chosen[i]).toFixed(1)}%, #f5f4f6)`,
+      color: `color-mix(in srgb, #ffffff ${(100 * chosen[i]).toFixed(1)}%, ${CAPTION})`,
+    });
+  });
+}
+
+/** The loop alone, at time t (render.mjs films this). */
+const seek = t => draw(loopPose(t));
+
+/* ---------- The pointer: the page passes it in (the card is a link, so the scene never takes the pointer itself) ---------- */
+let pointer = null;
+const zoom = () => Math.max(innerWidth / 532, innerHeight / 322);
+const toFrame = (fx, fy) => [fx * innerWidth / zoom(), fy * innerHeight / zoom()];
+addEventListener('message', event => {
+  if (event.origin !== location.origin) return;
+  const { type, x, y } = event.data ?? {};
+  if (type === 'card-scene:pointer') pointer = toFrame(x, y);
+  if (type === 'card-scene:leave') pointer = null;
+});
+// Opened on its own, the scene answers its own pointer.
+addEventListener('pointermove', event => { if (event.pointerType === 'mouse') pointer = toFrame(event.clientX / innerWidth, event.clientY / innerHeight); });
+document.documentElement.addEventListener('pointerleave', () => { pointer = null; });
+
+/** Which layer the pointer is on: a pill first; then a slab, keeping the one already chosen while the pointer is on it. */
+function layerAt([px, py], current) {
+  const k = zoom();
+  for (let i = LAYERS.length - 1; i >= 0; i--) {
+    const box = LAYERS[i].tag.getBoundingClientRect(), left = box.left / k, top = box.top / k;
+    if (LAYERS[i].tag.style.opacity > 0.5 && px >= left - 18 && px <= left + box.width / k + 4 && py >= top - 4 && py <= top + box.height / k + 4) return i;
+  }
+  const on = i => {
+    const layer = LAYERS[i], [u, v] = unproject(px - layer.at[0] - layer.offset[0], py - layer.at[1] - layer.offset[1]);
+    const [, , w, h] = layer.rect;
+    return u >= 0 && v >= 0 && u <= w && v <= h;
+  };
+  if (current >= 0 && on(current)) return current;
+  for (let i = LAYERS.length - 1; i >= 0; i--) if (on(i)) return i;
+  return current;
+}
+
+/* ---------- Size, and play ---------- */
+const frame = $('frame');
+const fit = () => { frame.style.transform = `scale(${zoom()})`; };
+addEventListener('resize', fit);
+fit();
+window.LOOP = LOOP;
+window.STILL = STILL;
+window.seek = seek;
+Promise.all([document.fonts.load('500 10px "Noto Sans"'), document.fonts.load('600 9px Inter'), ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
+  const still = navigator.webdriver || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  seek(still ? STILL : 0);
+  if (navigator.webdriver) frame.style.transition = 'none';
+  frame.classList.add('ready');
+  window.ready = true;
+  if (still) return;
+
+  // The loop's clock runs only while the card is on screen and nobody is pointing; a pointer blends the stack to open and answers it.
+  // Every answer eases toward its target and never overshoots (the section's spring: fast, then soft).
+  let clock = 0, last = null, engaged = 0, chosenIndex = -1, running = false;
+  const picked = LAYERS.map(() => 0);
+  const ease = (value, target, dt, tau) => target + (value - target) * Math.exp(-dt / tau);
+  const tick = now => {
+    const dt = last === null ? 0 : Math.min(0.05, (now - last) / 1000);
+    last = now;
+    engaged = ease(engaged, pointer ? 1 : 0, dt, pointer ? 0.16 : 0.32);
+    if (!pointer && engaged < 0.002) { engaged = 0; clock += dt; }
+    chosenIndex = pointer ? layerAt(pointer, chosenIndex) : -1;
+    LAYERS.forEach((_, i) => { picked[i] = ease(picked[i], i === chosenIndex ? 1 : 0, dt, 0.12); });
+    const loop = loopPose(clock);
+    draw({
+      t: loop.t,
+      open: mix(loop.open, 1, engaged),
+      settled: mix(loop.settled, 1, engaged),
+      named: loop.named.map(n => mix(n, 1, engaged)),
+      chosen: loop.chosen.map((c, i) => mix(c, picked[i], engaged)),
+    });
+    if (running) requestAnimationFrame(tick);
+  };
+  // Play only while the card is on screen: from the first moment it is (so the opening is seen), paused when it
+  // scrolls away and taken up where it was when it comes back.
+  new IntersectionObserver(entries => {
+    const visible = entries.some(entry => entry.isIntersecting);
+    if (visible === running) return;
+    running = visible;
+    last = null;
+    if (running) requestAnimationFrame(tick);
+  }, { threshold: 0.35 }).observe(frame);
+});
+</script>
+</body>
+</html>
